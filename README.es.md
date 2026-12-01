@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-observe-hero-en-dark.webp">
-  <img src="docs/assets/dsh-observe-hero-en-light.webp" width="100%" alt="dsh-observe: a la izquierda el nombre, las frases de valor y el comando de instalación; a la derecha la cascada de una traza de un turn — spans de turn, step, herramienta y LLM sobre un eje temporal, recuentos de tokens en las barras LLM y una franja de métricas de spans, tokens, coste en USD y presión de contexto; la tarjeta indica que el saneado va antes de la cola y nombra OTLP y Langfuse como destinos">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-hero-en-light.webp" width="100%" alt="dsh-observe: a la izquierda el nombre, las frases de valor y el comando de instalación; a la derecha la cascada de una traza de un turn — spans de turn, step, herramienta y LLM sobre un eje temporal, recuentos de tokens en las barras LLM y una franja de métricas de spans, tokens, coste en USD y presión de contexto; la tarjeta indica que el saneado va antes de la cola y nombra OTLP y Langfuse como destinos">
 </picture>
 
 # dsh-observe
@@ -41,11 +41,11 @@ dsh plugin --profile <name> add dsh-observe
 `dsh-observe` traduce el flujo `session/event` del harness a protocolos de observabilidad estándar: una traza por turn, un span por step, por llamada de herramienta y por generación LLM, métricas acumuladas de tokens y coste, y cuerpos de prompt/completion que se sanean y truncan antes de entrar en la cola. Solo exporta: no registra herramientas de modelo ni comandos visibles para el usuario, y todo su comportamiento se gobierna por configuración. Configura OTLP o Langfuse, reinicia y los datos fluyen solos; sin configuración no se captura absolutamente nada.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-observe-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-observe-flow-v5-light.svg" width="100%" alt="Estructura de dsh-observe (una bifurcación en dos canalizaciones alrededor de un búfer acotado): session/event alimenta el collector (spans turn/step/tool/llm y métricas observe.tokens, observe.cost y observe.context_tokens, ids sha256 deterministas), luego sanitize (redacción por nombre de clave, patrones de secretos integrados y presupuestos de prompt/completion 4000 y herramienta 2000/2000) sanea cada registro antes de cualquier cola; el registro se bifurca en dos canalizaciones independientes, otlp y langfuse, cada una con cola (256 registros o 5000ms, maxQueueRecords 2000) → flush/retry (5 intentos, 1000ms × 2 con tope de 60000ms) → su endpoint; el agotamiento de reintentos y el desbordamiento de cola caen en el búfer durable y acotado entre las pistas (10000 registros, expulsión del más antiguo, revalidación zod al leer, sobrevive al reinicio), vaciado de vuelta a ambos endpoints cada 30000ms por el riel discontinuo de la derecha; abajo a la izquierda está la superficie remota opcional observe/status y observe/setEnabled, y la banda inferior fija el contrato de apagado por defecto y los tres eventos escuchados">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-flow-v5-light.svg" width="100%" alt="Estructura de dsh-observe (una bifurcación en dos canalizaciones alrededor de un búfer acotado): session/event alimenta el collector (spans turn/step/tool/llm y métricas observe.tokens, observe.cost y observe.context_tokens, ids sha256 deterministas), luego sanitize (redacción por nombre de clave, patrones de secretos integrados y presupuestos de prompt/completion 4000 y herramienta 2000/2000) sanea cada registro antes de cualquier cola; el registro se bifurca en dos canalizaciones independientes, otlp y langfuse, cada una con cola (256 registros o 5000ms, maxQueueRecords 2000) → flush/retry (5 intentos, 1000ms × 2 con tope de 60000ms) → su endpoint; el agotamiento de reintentos y el desbordamiento de cola caen en el búfer durable y acotado entre las pistas (10000 registros, expulsión del más antiguo, revalidación zod al leer, sobrevive al reinicio), vaciado de vuelta a ambos endpoints cada 30000ms por el riel discontinuo de la derecha; abajo a la izquierda está la superficie remota opcional observe/status y observe/setEnabled, y la banda inferior fija el contrato de apagado por defecto y los tres eventos escuchados">
 </picture>
 
-![dsh-observe: ejecución real de terminal](docs/assets/dsh-observe-demo.gif)
+![dsh-observe: ejecución real de terminal](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-demo.gif)
 
 *Repetición animada de una ejecución real registrada en este repositorio.*
 

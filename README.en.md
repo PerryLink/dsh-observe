@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-observe-hero-en-dark.webp">
-  <img src="docs/assets/dsh-observe-hero-en-light.webp" width="100%" alt="dsh-observe banner: plugin name, value lines and install command on the left; on the right a trace waterfall for one turn — turn, step, tool-call and LLM spans on a time axis, token counts on the LLM bars, and a strip of spans, tokens, USD cost and context-pressure metrics; the card notes that sanitization runs before the queue and names OTLP and Langfuse as the destinations">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-hero-en-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-hero-en-light.webp" width="100%" alt="dsh-observe banner: plugin name, value lines and install command on the left; on the right a trace waterfall for one turn — turn, step, tool-call and LLM spans on a time axis, token counts on the LLM bars, and a strip of spans, tokens, USD cost and context-pressure metrics; the card notes that sanitization runs before the queue and names OTLP and Langfuse as the destinations">
 </picture>
 
 # dsh-observe
@@ -43,8 +43,8 @@ dsh plugin --profile <name> add dsh-observe
 `dsh-observe` translates the harness `session/event` stream into standard observability protocols: one trace per turn, a span each for steps, tool calls, and LLM generations, cumulative token and cost metrics, and prompt/completion bodies that are sanitized and truncated before they are queued. It only exports: it registers no model tools and no user-facing command, and every behaviour is driven by configuration. Configure OTLP or Langfuse, restart, and the data flows on its own; leave it unconfigured and nothing is captured at all.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-observe-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-observe-flow-v5-light.svg" width="100%" alt="dsh-observe structure (a fork into two pipelines around a bounded spool): session/event feeds the collector (turn, step, tool and llm spans plus observe.tokens, observe.cost and observe.context_tokens metrics, deterministic sha256 ids), then sanitize (structural key redaction, builtin secret patterns, prompt/completion 4000 and tool 2000/2000 character budgets) cleans every record before any queue; the record forks into two independent pipelines, otlp and langfuse, each a queue (256 records or 5000ms, maxQueueRecords 2000) into flush/retry (5 attempts, 1000ms × 2 backoff capped at 60000ms) into its own endpoint; retry exhaustion and queue overflow spill into the bounded storage-domain spool between the lanes (10000 records, oldest-first eviction, zod re-validation on read, survives restart), drained back into both endpoints every 30000ms along the dashed rail on the right; the optional remote surface observe/status and observe/setEnabled sits bottom-left, and the bottom band states the off-by-default contract and the three listened events">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-flow-v5-light.svg" width="100%" alt="dsh-observe structure (a fork into two pipelines around a bounded spool): session/event feeds the collector (turn, step, tool and llm spans plus observe.tokens, observe.cost and observe.context_tokens metrics, deterministic sha256 ids), then sanitize (structural key redaction, builtin secret patterns, prompt/completion 4000 and tool 2000/2000 character budgets) cleans every record before any queue; the record forks into two independent pipelines, otlp and langfuse, each a queue (256 records or 5000ms, maxQueueRecords 2000) into flush/retry (5 attempts, 1000ms × 2 backoff capped at 60000ms) into its own endpoint; retry exhaustion and queue overflow spill into the bounded storage-domain spool between the lanes (10000 records, oldest-first eviction, zod re-validation on read, survives restart), drained back into both endpoints every 30000ms along the dashed rail on the right; the optional remote surface observe/status and observe/setEnabled sits bottom-left, and the bottom band states the off-by-default contract and the three listened events">
 </picture>
 
 ## Three-step setup
@@ -125,7 +125,7 @@ This plugin registers **no model tools** and no user-facing command — it is a 
 
 ### Examples
 
-![dsh-observe: real terminal run](docs/assets/dsh-observe-demo.gif)
+![dsh-observe: real terminal run](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-demo.gif)
 
 *Animated replay of a real run recorded in this repository.*
 

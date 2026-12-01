@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-observe-hero-zh-dark.webp">
-  <img src="docs/assets/dsh-observe-hero-zh-light.webp" width="100%" alt="dsh-observe 配图：左列是插件名、价值句与安装命令；右侧是一条 turn 的 trace 瀑布——turn、step、工具调用与 LLM span 按时间轴排布，LLM 条上标着 token 数，下方是 spans、tokens、USD 成本与上下文压力指标，卡片底部注明脱敏先于入队、去向是 OTLP 与 Langfuse">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-hero-zh-dark.webp">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-hero-zh-light.webp" width="100%" alt="dsh-observe 配图：左列是插件名、价值句与安装命令；右侧是一条 turn 的 trace 瀑布——turn、step、工具调用与 LLM span 按时间轴排布，LLM 条上标着 token 数，下方是 spans、tokens、USD 成本与上下文压力指标，卡片底部注明脱敏先于入队、去向是 OTLP 与 Langfuse">
 </picture>
 
 # dsh-observe
@@ -40,15 +40,15 @@ dsh plugin --profile <name> add dsh-observe
 
 ## 它是什么
 
-![dsh-observe 真实终端运行](docs/assets/dsh-observe-demo.gif)
+![dsh-observe 真实终端运行](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-demo.gif)
 
 *本仓库一次真实运行的动图回放。*
 
 `dsh-observe` 把 harness 的 `session/event` 流翻译成标准可观测协议：一个 turn 一条 trace，step、工具调用与 LLM 生成各是一个 span，token 与成本是累计指标，prompt/completion 正文先脱敏截断再入队。它只做导出——不注册任何模型工具、不注册用户可见命令，全部行为由配置决定；配置了 OTLP 或 Langfuse 之后重启，数据自己流走，没配置就什么都不采集。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-observe-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-observe-flow-v5-light.svg" width="100%" alt="dsh-observe 结构图（双通道分叉 + 有界回环）：session/event 经 collector（turn/step/tool/llm span 与 observe.tokens、observe.cost、observe.context_tokens 指标，确定性 sha256 id）到 sanitize（键名脱敏、内置密钥模式、prompt/completion 4000 与 tool 2000/2000 字符预算），在入队之前完成脱敏；随后分叉成 otlp 与 langfuse 两条独立管线，每条是队列（256 条或 5000ms，maxQueueRecords 2000）→ flush/retry（5 次、1000ms×2 退避、上限 60000ms）→ 各自端点；重试耗尽与队列溢出落入两轨之间有界的 storage-domain spool（10000 条、最旧优先淘汰、读回 zod 复校验、重启仍在），每 30000ms 沿右侧虚线回环排空回两个端点；左下是可选 remote 面 observe/status 与 observe/setEnabled，底部注明默认关闭与三个监听事件">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-flow-v5-dark.svg">
+  <img src="https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-flow-v5-light.svg" width="100%" alt="dsh-observe 结构图（双通道分叉 + 有界回环）：session/event 经 collector（turn/step/tool/llm span 与 observe.tokens、observe.cost、observe.context_tokens 指标，确定性 sha256 id）到 sanitize（键名脱敏、内置密钥模式、prompt/completion 4000 与 tool 2000/2000 字符预算），在入队之前完成脱敏；随后分叉成 otlp 与 langfuse 两条独立管线，每条是队列（256 条或 5000ms，maxQueueRecords 2000）→ flush/retry（5 次、1000ms×2 退避、上限 60000ms）→ 各自端点；重试耗尽与队列溢出落入两轨之间有界的 storage-domain spool（10000 条、最旧优先淘汰、读回 zod 复校验、重启仍在），每 30000ms 沿右侧虚线回环排空回两个端点；左下是可选 remote 面 observe/status 与 observe/setEnabled，底部注明默认关闭与三个监听事件">
 </picture>
 
 ## 三步上手
