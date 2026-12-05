@@ -2,55 +2,34 @@ packages:
   - .
 
 # Repo-local: this package resolves its peer graph from a flat node_modules, so
-# the layout stays hoisted across the 0.1.7 repin.
+# the layout stays hoisted across the 0.2.3-alpha.4 repin.
 nodeLinker: hoisted
 onlyBuiltDependencies:
   - esbuild
 allowBuilds:
   esbuild: true
 
-# The dev/test pins ride the 0.1.7-rc.2 line (= the verified host tag), and
-# the self-referential rows are load-bearing: pnpm matches a prerelease range
-# only against its own [major, minor, patch] tuple, so a transitive peer asking
-# for `^0.1.7-alpha.2` would otherwise resolve SEPARATELY from this package's own
-# exact `0.1.7-rc.2` devDeps. That installs a second copy of the host type
-# graph, and this package's `ContentBlock`/`Message` then disagree with the
-# host's own declarations (surfacing as spurious `X incorrectly extends Y`).
-# Mirroring each devDep pin keeps exactly one copy of every host package.
+# The dev/test pins ride the 0.2.3-alpha.4 line (= the verified host tag). Every
+# host devDep is exact 0.2.3-alpha.4 and the alpha.4 packages peer on that exact
+# line, so the self-referential rows the 0.1.7 batch needed are gone: pnpm keeps
+# one copy of the host type graph, and this package's `ContentBlock`/`Message`
+# stay aligned with the host declarations.
 #
-# `cordis`, `cosmokit`, and `schemastery` are BARE peer edges (no direct devDep
-# here) so they take plain package-name rows rather than self-referential ones:
-# the 0.1.7 line needs `@deepseek-ai/cordis` 4.0.3 (`Volatile` is only exported
-# from 4.0.3+, re-exported from `@deepseek-ai/cosmokit` 1.8.4+, which cordis
-# 4.0.3 requires as `^1.8.4`) and schemastery 3.18.3 is the copy the alpha.1
-# host packages were built against. The nominal ranges (`^4.0.2` / `^3.18.2`)
-# do cover those versions, but a lockfile that already pinned the older patch
-# keeps resolving to it, so the floors are explicit.
+# `cordis`, `cosmokit`, and `schemastery` are BARE peer edges, so they take
+# plain package-name rows. The alpha.4 host vendors cordis 4.2.0-alpha.3, which
+# requires cosmokit 1.10.0-alpha.3; the alpha.4 storage family requires
+# schemastery 3.20.0-alpha.3.
 #
-# `cordis-plugin-loader` is pinned DOWN to 1.0.3 on purpose, and this row is
-# load-bearing. cordis 4.0.3 declares loader `^1.0.4` as an OPTIONAL peer, so a
-# fresh resolve picks 1.0.4 — where `Entry._init()` catches an import/apply
-# failure and merely calls `this.ctx.logger.error(error)` before returning
-# (lib/index.js), and cordis's LoggerService writes to no exporter by default.
-# `Tree.await()` therefore stops rethrowing, a row whose config fails to parse
-# becomes a SILENT unmount, and this repo's composition suite loses the reason
-# it asserts (invalid config must fail loud with the plugin's own message).
-# 1.0.3 throws instead, so `Tree.await()` rethrows and the reason survives.
-# Measured 2026-09-22 on loader 1.0.4: both negative composition cases degraded
-# to the runner's own generic "no OTLP /v1/traces export was issued"; forcing
-# 1.0.3 turned all six composition tests green with no source change.
+# `cordis-plugin-loader` and `cordis-plugin-include` are pinned to the
+# 1.2.0-alpha.3 versions the alpha.4 host vendors. The composition runner still
+# walks failed rows itself (`rethrowFirstFailedRow()`) rather than trusting
+# `Tree.await()` to rethrow, keeping the invalid-config assertions loud.
 overrides:
-  '@deepseek-ai/cordis': 4.0.5-alpha.1
-  '@deepseek-ai/cordis-plugin-loader': 1.0.6-alpha.1
-  '@deepseek-ai/cosmokit': 1.8.6-alpha.1
-  '@deepseek-ai/schemastery': 3.18.5-alpha.1
-  '@deepseek-ai/dsh-attachment@^0.1.7-alpha.2': 0.2.1-alpha.1
-  '@deepseek-ai/dsh-llm@^0.1.7-alpha.2': 0.2.1-alpha.1
-  '@deepseek-ai/dsh-session@^0.1.7-alpha.2': 0.2.1-alpha.1
-  '@deepseek-ai/dsh-storage@^0.1.7-alpha.2': 0.2.1-alpha.1
-  '@deepseek-ai/dsh-storage-domain@^0.1.7-alpha.2': 0.2.1-alpha.1
-  '@deepseek-ai/dsh-storage-json@^0.1.7-alpha.2': 0.2.1-alpha.1
-  '@deepseek-ai/dsh-typert-protocol@^0.1.7-alpha.2': 0.2.1-alpha.1
+  '@deepseek-ai/cordis': 4.2.0-alpha.3
+  '@deepseek-ai/cordis-plugin-include': 1.2.0-alpha.3
+  '@deepseek-ai/cordis-plugin-loader': 1.2.0-alpha.3
+  '@deepseek-ai/cosmokit': 1.10.0-alpha.3
+  '@deepseek-ai/schemastery': 3.20.0-alpha.3
 
 # The pinned host family is published inside the registry's minimum-release-age
 # window by design (every batch pins the newest published line); this
@@ -58,9 +37,11 @@ overrides:
 # as the auditable record of which lines this batch pinned.
 minimumReleaseAgeExclude:
   - '@deepseek-ai/*'
-  - '@deepseek-ai/cordis@4.0.3 || 0.1.7-rc.2 || 0.2.1-alpha.1'
-  - '@deepseek-ai/cosmokit@1.8.4 || 0.1.7-rc.2 || 0.2.1-alpha.1'
-  - '@deepseek-ai/schemastery@3.18.3 || 0.1.7-rc.2 || 0.2.1-alpha.1'
+  - '@deepseek-ai/cordis@4.2.0-alpha.3 || 0.2.3-alpha.4'
+  - '@deepseek-ai/cordis-plugin-include@1.2.0-alpha.3'
+  - '@deepseek-ai/cordis-plugin-loader@1.2.0-alpha.3'
+  - '@deepseek-ai/cosmokit@1.10.0-alpha.3 || 0.2.3-alpha.4'
+  - '@deepseek-ai/schemastery@3.20.0-alpha.3 || 0.2.3-alpha.4'
 
 # The exact alpha pins are published inside the 24h minimum-release-age window
 # by design; the exclusion list above is the primary mechanism, and this

@@ -16,7 +16,8 @@
 import { Context } from '@deepseek-ai/cordis'
 import Include from '@deepseek-ai/cordis-plugin-include'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { buildSessionHeader, checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -31,6 +32,32 @@ const configPath = resolve(configArgument)
 // Resolve bare package rows from this repository's dependency tree so the
 // composition works with config files written anywhere (e.g. a temp dir).
 const configRequire = createRequire(resolve(import.meta.dirname, '../package.json'))
+
+/**
+ * Create a store-owned session from array-backed data, preserving the removed
+ * synchronous store-create contract (synchronous return, `session/created`
+ * announced). The effect releases the store entry and the data on unload.
+ * @param {import('@deepseek-ai/cordis').Context} ctx - context owning the store.
+ * @param {import('@deepseek-ai/dsh-session').SessionId} id - explicit session id.
+ */
+function createSession(ctx, id) {
+  const data = new ArraySessionData(checkSessionLog(id, buildSessionHeader(id), undefined, undefined, 'snapshot'))
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
+  ctx.effect(function* () {
+    const detach = ctx.sessions.enter(session)
+    try {
+      ctx.sessions.announce(session)
+    } catch (error) {
+      detach()
+      throw error
+    }
+    yield async () => {
+      await data.close()
+      detach()
+    }
+  }, 'loader-runner: createSession')
+  return session
+}
 
 const ctx = new Context()
 /** Error-severity log records, kept so a failed row's reason survives for the assertion. */
@@ -71,7 +98,7 @@ try {
     return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } })
   }
 
-  const session = ctx.sessions.create(SessionId('dsh-observe-loader-runner'))
+  const session = createSession(ctx, SessionId('dsh-observe-loader-runner'))
   session.append('turn/start', { turn: 1 })
   session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
   ctx.emit('session/flush', session)

@@ -21,10 +21,20 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const runner = join(repositoryRoot, 'scripts', 'loader-runner.mjs')
 const builtEntry = join(repositoryRoot, 'lib', 'index.js')
 
+/** The alpha.4 session seam: store + data provider + projection registry. */
+const sessionRows = [
+  '- id: session',
+  "  name: '@deepseek-ai/dsh-session-store'",
+  '- id: session-data-persisted',
+  "  name: '@deepseek-ai/dsh-session-data-persisted'",
+  '- id: session-projection',
+  "  name: '@deepseek-ai/dsh-session-projection'",
+]
+
 /** One cordis.yml: the storage chain service rows, then the built plugin row with config. */
 function configFor(pluginRow: string, storageRoot: string, configLines: string[] = []): string {
   return [
-    "- name: '@deepseek-ai/dsh-session'",
+    ...sessionRows,
     "- name: '@deepseek-ai/dsh-storage'",
     "- name: '@deepseek-ai/dsh-storage-json'",
     '  config:',
@@ -122,7 +132,7 @@ describe('Loader composition', () => {
     ].join('\n'))
     const configPath = join(temporaryRoot, 'invalid-default.yml')
     writeFileSync(configPath, [
-      "- name: '@deepseek-ai/dsh-session'",
+      ...sessionRows,
       `- name: ${JSON.stringify(pathToFileURL(wrapper).href)}`,
       '  config:',
       '    enabled: true',
@@ -147,7 +157,7 @@ describe('Loader composition', () => {
     // the runner's own assertion fails.
     const configPath = join(temporaryRoot, 'pending-inject.yml')
     writeFileSync(configPath, [
-      "- name: '@deepseek-ai/dsh-session'",
+      ...sessionRows,
       `- name: ${JSON.stringify(pathToFileURL(builtEntry).href)}`,
       '  config:',
       '    enabled: true',

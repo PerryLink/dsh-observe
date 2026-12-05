@@ -1,6 +1,6 @@
 /**
  * Shared test harness: REAL Cordis `Context`, REAL `SessionStore`/`Session`
- * from the 0.1.5-alpha.1 peers, and the REAL storage seam
+ * from the 0.2.3-alpha.4 peers, and the REAL storage seam
  * (dsh-storage + dsh-storage-json backend + dsh-storage-domain facility)
  * rooted in a per-mount temp directory. Only the network edge (global
  * `fetch`) is scripted, per test.
@@ -15,7 +15,51 @@ import path from 'node:path'
 import Storage from '@deepseek-ai/dsh-storage'
 import { apply as jsonApply, Config as jsonConfig } from '@deepseek-ai/dsh-storage-json'
 import { apply as domainApply, Config as domainConfig } from '@deepseek-ai/dsh-storage-domain'
-import SessionStore, { SessionId, type Session } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import { buildSessionHeader, checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
+import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
+
+/** Optional seed/header knobs for {@link createSession}. */
+export interface CreateSessionOptions {
+  /** Full header to use instead of building one from `meta`. */
+  readonly header?: SessionHeader
+  /** Storage fields for the generated header. */
+  readonly meta?: SessionHeaderMeta
+  /** Seed events for a new session. */
+  readonly seed?: readonly SessionEvent[]
+  /** Inherited cut when `seed` is a fork image. */
+  readonly inheritedEventCount?: SessionLogOffset
+}
+
+/**
+ * Create a store-owned session from array-backed data, preserving the removed
+ * synchronous store-create contract (synchronous return, `session/created`
+ * announced). The effect releases the store entry and the data on unload.
+ * @param ctx - context owning the mounted `SessionStore`.
+ * @param id - explicit session id (the new API has no auto-id).
+ * @param options - optional header, seed, and inherited cut.
+ * @returns the entered and announced session.
+ */
+export function createSession(ctx: Context, id: SessionId, options: CreateSessionOptions = {}): Session {
+  const header = options.header ?? buildSessionHeader(id, options.meta)
+  const data = new ArraySessionData(checkSessionLog(id, header, options.seed, options.inheritedEventCount, 'snapshot'))
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
+  ctx.effect(function* () {
+    const detach = ctx.sessions.enter(session)
+    try {
+      ctx.sessions.announce(session)
+    } catch (error) {
+      detach()
+      throw error
+    }
+    yield async () => {
+      await data.close()
+      detach()
+    }
+  }, 'test: createSession')
+  return session
+}
 
 /** Everything a mounted base hands back to a test. */
 export interface BaseHarness {
@@ -36,7 +80,7 @@ export interface BaseHarness {
 export async function mountBase(sessionId = 'observe-harness'): Promise<BaseHarness> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
-  const session = ctx.sessions.create(SessionId(sessionId))
+  const session = createSession(ctx, SessionId(sessionId))
   const root = await mkdtemp(path.join(tmpdir(), 'observe-test-'))
   await ctx.plugin(Storage)
   await ctx.plugin({ apply: jsonApply, Config: jsonConfig, inject: ['storage'] }, { root })
