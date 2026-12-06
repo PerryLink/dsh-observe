@@ -36,7 +36,7 @@ overrides:
 # scope-wide row is the primary mechanism, and the per-version rows below stay
 # as the auditable record of which lines this batch pinned.
 minimumReleaseAgeExclude:
-  - '@deepseek-ai/* || 0.2.3-alpha.4'
+  - '@deepseek-ai/*'
   - '@deepseek-ai/cordis@4.2.0-alpha.3 || 0.2.3-alpha.4'
   - '@deepseek-ai/cordis-plugin-include@1.2.0-alpha.3 || 0.2.3-alpha.4'
   - '@deepseek-ai/cordis-plugin-loader@1.2.0-alpha.3 || 0.2.3-alpha.4'
