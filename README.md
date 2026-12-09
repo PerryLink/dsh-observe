@@ -103,7 +103,7 @@ dsh plugin --profile <name> add dsh-observe
 
 - **Spans** —— turn、step、工具调用（耗时、状态、重试推导）与 LLM 生成 span，按 turn 连成 trace，id 确定性可复现。
 - **Metrics** —— 按 provider/model 的 token 计数、USD 成本计数（可配价格表）、以及可选的 `ctx.tokenMeter` 上下文压力 gauge。
-- **脱敏采集** —— prompt 与 completion 正文先经结构性键名脱敏 + 内置密钥模式 + 自定义模式 + 字符预算截断，之后才进入队列或发送。
+- **脱敏采集** —— prompt 与 completion 正文先经结构性键名脱敏 + 内置密钥模式 + 自定义模式 + 字符预算截断，之后才进入队列或发送。⚠️ 内置模式只覆盖密钥形状（`sk-` / `ghp_` / `AKIA` / Bearer / 私钥），**不覆盖姓名、电话、邮箱等 PII**；需要 PII 遮罩请配合 `dsh-mask`。
 - **可靠性** —— 异步批量（数量与定时双触发）、有界持久离线缓冲（storage-domain，最旧优先淘汰）、确定性指数退避重试；未送达批次重启后仍在。
 - **运行时总开关** —— 可选 Typert remote（`observe/status`、`observe/setEnabled`）让设置页在不卸载的情况下停止/恢复导出。
 - **默认关闭** —— `enabled: true` 且至少配置一个后端才是显式开启；否则不采集、不导出。
@@ -145,8 +145,8 @@ session/event 流
 | `langfuse.baseUrl` | `https://cloud.langfuse.com` | Langfuse 基础 URL |
 | `langfuse.traceName` | `session {session} turn {turn}` | trace 名称模板；`{session}`/`{turn}` 按 trace 插值 |
 | `capture.llm` | `true` | LLM 生成 span 开关 |
-| `llm.prompt` | `true` | 采集脱敏后的请求 prompt（`false` 只记大小） |
-| `llm.reasoning` | `true` | 单独采集 reasoning（思维链）到 `gen_ai.completion.reasoning`（`false` = 只发正文） |
+| `llm.prompt` | `false` | 采集脱敏后的请求 prompt（默认关闭；打开后完整对话会外发） |
+| `llm.reasoning` | `false` | 单独采集 reasoning（思维链）到 `gen_ai.completion.reasoning`（`false` = 只发正文） |
 | `batch.maxBufferRecords` | `10000` | 持久离线缓冲上限；最旧记录先丢 |
 | `remote.enabled` | `false` | 挂载 `observe` Typert remote（运行时总开关） |
 
@@ -174,9 +174,9 @@ session/event 流
 | `capture.steps` | `true` | step 生命周期 span |
 | `capture.tools` | `true` | 工具调用 span（参数/结果脱敏） |
 | `capture.llm` | `true` | LLM 生成 span |
-| `llm.prompt` | `true` | 采集脱敏后的请求 prompt（`false` 只记大小） |
-| `llm.completion` | `true` | 采集脱敏后的 completion（`false` 只记大小） |
-| `llm.reasoning` | `true` | 单独采集 reasoning（思维链）到 `gen_ai.completion.reasoning`（`false` = 只发正文） |
+| `llm.prompt` | `false` | 采集脱敏后的请求 prompt（`false` 只记大小） |
+| `llm.completion` | `false` | 采集脱敏后的 completion（`false` 只记大小） |
+| `llm.reasoning` | `false` | 单独采集 reasoning（思维链）到 `gen_ai.completion.reasoning`（`false` = 只发正文） |
 | `metadata.sessionId` | `true` | 会话 id 属性 |
 | `metadata.cwd` | `false` | 会话工作目录（本地路径——默认关闭） |
 | `metadata.agentPreset` | `true` | agent preset id 属性 |
@@ -206,7 +206,7 @@ session/event 流
 
 </details>
 
-> ⚠️ **reasoning 合规提示**：`llm.reasoning` 默认开启，reasoning 会作为 `gen_ai.completion.reasoning` 单独外发（绝不混入 `gen_ai.completion`；在 Langfuse 中放在 generation 的 metadata 里）。思维链可能包含用户原文，或模型逐字复述的上下文，**外发前请评估合规要求**；不需要时设 `llm.reasoning: false`。`llm.completion: false` 会同时关掉正文与 reasoning。
+> ⚠️ **reasoning 合规提示**：`llm.reasoning` 默认关闭；打开后 reasoning 会作为 `gen_ai.completion.reasoning` 单独外发（绝不混入 `gen_ai.completion`；在 Langfuse 中放在 generation 的 metadata 里）。思维链可能包含用户原文，或模型逐字复述的上下文，**外发前请评估合规要求**；不需要时设 `llm.reasoning: false`。`llm.completion: false` 会同时关掉正文与 reasoning。
 
 按 id 覆盖的示例（会替换整行，所以重述需要的键）：
 
@@ -231,7 +231,7 @@ session/event 流
 <details>
 <summary>会不会把 prompt、工具参数原文发到后端？</summary>
 
-不会按原文发出。每条记录在入队之前就完成三层脱敏：结构性键名（key/token/secret/password/authorization/credential/apiKey 恒在名单内，可用 `sanitize.redactKeys` 追加子串）、内置密钥模式（API key、GitHub token、AWS key、bearer 凭据、私钥）加 `sanitize.redactPatterns` 自定义正则、以及字符预算截断（prompt/completion 各 4000、工具参数与结果各 2000、span 属性 512）。只想要体积不想要正文时，把 `llm.prompt` 与 `llm.completion` 设为 `false`，记录里只剩大小与计数。
+不会按原文发出。每条记录在入队之前就完成三层脱敏：结构性键名（key/token/secret/password/authorization/credential/apiKey 恒在名单内，可用 `sanitize.redactKeys` 追加子串）、内置密钥模式（API key、GitHub token、AWS key、bearer 凭据、私钥）加 `sanitize.redactPatterns` 自定义正则、以及字符预算截断（prompt/completion 各 4000、工具参数与结果各 2000、span 属性 512）。正文与 reasoning 默认关闭；需要时显式把 `llm.prompt` / `llm.completion` / `llm.reasoning` 设为 `true`，或保持关闭只记大小与计数。
 
 </details>
 
@@ -279,7 +279,7 @@ session/event 流
 
 ## 已知限制
 
-- **基线 `0.2.2-rc.1`** —— 插件针对 `@deepseek-ai/dsh@0.2.2-rc.1` 开发与测试（devDependencies 与 CI 的主尺子）；`engines.dsh` 的 `>=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0` 与 peer 复合范围让每条已发布线都可安装，更旧的基线由第二把尺子（`typecheck:ci`）与 compat 工作流覆盖。
+- **基线 `0.2.3-alpha.4`** —— 插件针对 `@deepseek-ai/dsh@0.2.3-alpha.4` 开发与测试（devDependencies 与 CI 的主尺子）；`engines.dsh` 的 `>=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0` 与 peer 复合范围让每条已发布线都可安装，更旧的基线由第二把尺子（`typecheck:ci`）与 compat 工作流覆盖。
 - **审计事件不落盘** —— 本插件自身的 `observe/*` 记录仅作审计：当前宿主线的会话 append 闸门只接纳 surface 事件，因此不会有 `observe/*` 事件写入会话日志；插件也不会用未标记 append 伪造一条（那会让会话不可读）。审计面请以 `observe/status` 输出（需 `remote.enabled: true`）与 OTLP/Langfuse 后端为准。
 - **Metrics 不走重试/缓冲路径** —— OTLP metrics 按累计聚合，丢失一次 flush 会在下一次自愈（设计如此，非缺陷）。
 - **无采样** —— 每个启用的 span 族都会导出；大流量会话请调整 `capture.*` 开关与 `batch.maxBufferRecords`。
@@ -301,12 +301,12 @@ session/event 流
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4`（2026-11-18 已适配）：会话格式 V4 把工具结果改为 `role: 'tool'` 的一等消息，顶层携带 `toolCallId` + `content` + 可选 `isError` —— V3 的 `tool-result` 内容块已从宿主 `ContentBlockMap` 移除，本插件只读 V4 形状（升级前的 V3 日志仍可经只读兼容路径投影）。会话格式 V3 的其余特征沿用：助手流内嵌到 `assistant/message` / `assistant/attempt`，系统提示词为 surface 节点 0（`system/message`）；本插件只消费实时事件流，从不读取会话日志文件。`engines.dsh` 为 `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`，profile 安装冒烟由 compat 工作流覆盖。 |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-11-18 已适配）：会话格式 V4 把工具结果改为 `role: 'tool'` 的一等消息，顶层携带 `toolCallId` + `content` + 可选 `isError` —— V3 的 `tool-result` 内容块已从宿主 `ContentBlockMap` 移除，本插件只读 V4 形状（升级前的 V3 日志仍可经只读兼容路径投影）。会话格式 V3 的其余特征沿用：助手流内嵌到 `assistant/message` / `assistant/attempt`，系统提示词为 surface 节点 0（`system/message`）；本插件只消费实时事件流，从不读取会话日志文件。`engines.dsh` 为 `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`，profile 安装冒烟由 compat 工作流覆盖。 |
 | Node | `^22.19.0 \|\| >=24.9.0`，纯 ESM（`"type": "module"`） |
 | 后端 | OpenTelemetry OTLP/HTTP（traces + metrics，JSON 编码）与 Langfuse（LLM 可观测）——二选一或同时 |
 | 模型 | 与模型无关：它导出 session/event 流，自身不调用任何模型 |
 
-peer 依赖：`@deepseek-ai/cordis ^4.0.5-alpha.1`、`@deepseek-ai/schemastery ^3.18.5`，以及 `@deepseek-ai/dsh-llm`、`@deepseek-ai/dsh-session`、`@deepseek-ai/dsh-storage`、`@deepseek-ai/dsh-storage-domain`、`@deepseek-ai/dsh-storage-json`、`@deepseek-ai/dsh-typert-protocol`（`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`；devDependencies 钉 `0.2.2-rc.1`）。`zod` 是唯一的运行时依赖，用于离线缓冲的持久边界校验。
+peer 依赖：`@deepseek-ai/cordis ^4.0.5-alpha.1`、`@deepseek-ai/schemastery ^3.18.5`，以及 `@deepseek-ai/dsh-llm`、`@deepseek-ai/dsh-session`、`@deepseek-ai/dsh-storage`、`@deepseek-ai/dsh-storage-domain`、`@deepseek-ai/dsh-storage-json`、`@deepseek-ai/dsh-typert-protocol`（`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`；devDependencies 钉 `0.2.3-alpha.4`）。`zod` 是唯一的运行时依赖，用于离线缓冲的持久边界校验。
 
 ## 生态与质量
 
@@ -322,10 +322,10 @@ peer 依赖：`@deepseek-ai/cordis ^4.0.5-alpha.1`、`@deepseek-ai/schemastery ^
 
 ```sh
 pnpm install               # node ^22.19 || >=24.9
-pnpm run typecheck         # tsc：src + tests，对照 0.2.2-rc.1 devDeps（无 tsconfig paths）
+pnpm run typecheck         # tsc：src + tests，对照 0.2.3-alpha.4 devDeps（无 tsconfig paths）
 pnpm run typecheck:ci      # tsc：对照已发布线（无 paths）
 pnpm run check:ruler-live  # canary：必须编译失败，以证明尺子仍是活的（需 checkout 面）
-pnpm test                  # vitest：126 个测试、18 个套件（真实 Context/Session/storage 接缝）
+pnpm test                  # vitest：148 个测试、18 个套件（真实 Context/Session/storage 接缝）
 pnpm run test:coverage     # 覆盖率门禁（90/80/90/90）
 pnpm run build             # tsdown bundle + tsc 声明（lib/）
 pnpm run verify:self-contained  # 依赖声明全部来自 registry

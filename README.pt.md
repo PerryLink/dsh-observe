@@ -277,7 +277,7 @@ Ele injeta uma chave de serviço (`storageDomain`), escuta três eventos `sessio
 
 ## Limitações conhecidas
 
-- **Base `0.2.2-rc.1`** — o plugin é desenvolvido e testado contra `@deepseek-ai/dsh@0.2.2-rc.1` (devDependencies e a régua principal da CI); `engines.dsh` (`>=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`) e o intervalo composto de peers mantêm cada linha publicada instalável, e as bases mais antigas são cobertas pela segunda régua (`typecheck:ci`) e pelo workflow de compatibilidade.
+- **Base `0.2.3-alpha.4`** — o plugin é desenvolvido e testado contra `@deepseek-ai/dsh@0.2.3-alpha.4` (devDependencies e a régua principal da CI); `engines.dsh` (`>=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`) e o intervalo composto de peers mantêm cada linha publicada instalável, e as bases mais antigas são cobertas pela segunda régua (`typecheck:ci`) e pelo workflow de compatibilidade.
 - **Eventos de auditoria não são persistidos** — os registros `observe/*` do próprio exportador são apenas de auditoria: na linha atual do host o portão de append da sessão só aceita eventos de superfície, então nenhum evento `observe/*` é escrito no log da sessão, e o plugin não falsifica um com append sem marcação (isso tornaria as sessões ilegíveis). Use a saída de `observe/status` (requer `remote.enabled: true`) e os backends OTLP/Langfuse como superfície de auditoria.
 - **Métricas evitam o caminho de nova tentativa/spool** — as métricas OTLP são agregadas de forma cumulativa, então um flush perdido se recupera no seguinte (por projeto, não é um bug).
 - **Sem amostragem** — toda família de spans habilitada é exportada; para sessões de grande volume ajuste os interruptores `capture.*` e `batch.maxBufferRecords`.
@@ -299,12 +299,12 @@ Se houver outro plugin de observabilidade no mesmo perfil, atenção a duas cois
 
 | Dimensão | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4` (adaptado em 2026-11-18): o formato de sessão V4 representa o resultado de uma ferramenta como uma mensagem de primeira classe `role: 'tool'` com `toolCallId` + `content` + `isError` opcional no nível superior — o bloco de conteúdo `tool-result` do V3 saiu do `ContentBlockMap` do host, e este plugin lê só a forma V4 (um log V3 anterior à atualização ainda é projetado por um caminho de compatibilidade somente leitura). Os demais traços do formato V3 continuam: o fluxo do assistente vem embutido em `assistant/message` / `assistant/attempt`, e o system prompt é o nó 0 da superfície (`system/message`); o plugin consome apenas o fluxo de eventos ao vivo e nunca lê arquivos de log de sessão. `engines.dsh` é `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`; o teste de fumaça de instalação do perfil é coberto pelo workflow de compatibilidade. |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (adaptado em 2026-11-18): o formato de sessão V4 representa o resultado de uma ferramenta como uma mensagem de primeira classe `role: 'tool'` com `toolCallId` + `content` + `isError` opcional no nível superior — o bloco de conteúdo `tool-result` do V3 saiu do `ContentBlockMap` do host, e este plugin lê só a forma V4 (um log V3 anterior à atualização ainda é projetado por um caminho de compatibilidade somente leitura). Os demais traços do formato V3 continuam: o fluxo do assistente vem embutido em `assistant/message` / `assistant/attempt`, e o system prompt é o nó 0 da superfície (`system/message`); o plugin consome apenas o fluxo de eventos ao vivo e nunca lê arquivos de log de sessão. `engines.dsh` é `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`; o teste de fumaça de instalação do perfil é coberto pelo workflow de compatibilidade. |
 | Node | `^22.19.0 \|\| >=24.9.0`, ESM puro (`"type": "module"`) |
 | Backends | OpenTelemetry OTLP/HTTP (traces + métricas, codificação JSON) e Langfuse (observabilidade LLM) — um ou outro, ou ambos |
 | Modelo | Independente de modelo: exporta o fluxo session/event; não faz chamadas a modelos |
 
-Dependências peer: `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemastery ^3.18.5`, e `@deepseek-ai/dsh-llm`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-storage`, `@deepseek-ai/dsh-storage-domain`, `@deepseek-ai/dsh-storage-json`, `@deepseek-ai/dsh-typert-protocol` (`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`; devDependencies fixadas em `0.2.2-rc.1`). O `zod` é a única dependência de execução, usada na validação da fronteira durável do buffer offline.
+Dependências peer: `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemastery ^3.18.5`, e `@deepseek-ai/dsh-llm`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-storage`, `@deepseek-ai/dsh-storage-domain`, `@deepseek-ai/dsh-storage-json`, `@deepseek-ai/dsh-typert-protocol` (`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`; devDependencies fixadas em `0.2.3-alpha.4`). O `zod` é a única dependência de execução, usada na validação da fronteira durável do buffer offline.
 
 ## Ecossistema e qualidade
 
@@ -320,7 +320,7 @@ Dependências peer: `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemast
 
 ```sh
 pnpm install               # node ^22.19 || >=24.9
-pnpm run typecheck         # tsc: src + tests contra as devDeps 0.2.2-rc.1 (sem paths de tsconfig)
+pnpm run typecheck         # tsc: src + tests contra as devDeps 0.2.3-alpha.4 (sem paths de tsconfig)
 pnpm run typecheck:ci      # tsc contra a linha publicada (sem paths)
 pnpm run check:ruler-live  # canário: precisa falhar ao compilar, provando que a régua segue viva (requer a face checkout)
 pnpm test                  # vitest: 126 testes, 18 suítes (costura real de Context/Session/storage)

@@ -145,8 +145,8 @@ Most-used keys:
 | `langfuse.baseUrl` | `https://cloud.langfuse.com` | Langfuse base URL |
 | `langfuse.traceName` | `session {session} turn {turn}` | Trace-name template; `{session}`/`{turn}` interpolate per trace |
 | `capture.llm` | `true` | LLM generation spans |
-| `llm.prompt` | `true` | Capture the sanitized request prompt (`false` = sizes only) |
-| `llm.reasoning` | `true` | Capture reasoning separately as `gen_ai.completion.reasoning` (`false` = answer only) |
+| `llm.prompt` | `false` | Capture the sanitized request prompt (`false` = sizes only) |
+| `llm.reasoning` | `false` | Capture reasoning separately as `gen_ai.completion.reasoning` (`false` = answer only) |
 | `batch.maxBufferRecords` | `10000` | Durable offline buffer bound; oldest records drop first |
 | `remote.enabled` | `false` | Mount the `observe` Typert remote (runtime kill switch) |
 
@@ -174,9 +174,9 @@ Most-used keys:
 | `capture.steps` | `true` | Step lifecycle spans |
 | `capture.tools` | `true` | Tool-call spans with sanitized arguments/results |
 | `capture.llm` | `true` | LLM generation spans |
-| `llm.prompt` | `true` | Capture the sanitized request prompt (`false` = sizes only) |
-| `llm.completion` | `true` | Capture the sanitized completion (`false` = sizes only) |
-| `llm.reasoning` | `true` | Capture reasoning separately as `gen_ai.completion.reasoning` (`false` = answer only) |
+| `llm.prompt` | `false` | Capture the sanitized request prompt (`false` = sizes only) |
+| `llm.completion` | `false` | Capture the sanitized completion (`false` = sizes only) |
+| `llm.reasoning` | `false` | Capture reasoning separately as `gen_ai.completion.reasoning` (`false` = answer only) |
 | `metadata.sessionId` | `true` | Session id attribute |
 | `metadata.cwd` | `false` | Session working directory (a local path — off by default) |
 | `metadata.agentPreset` | `true` | Agent preset id attribute |
@@ -231,7 +231,7 @@ Example id-targeted override (it replaces the whole row, so restate the keys you
 <details>
 <summary>Will the raw prompt or tool arguments reach the backend?</summary>
 
-Not raw. Every record is sanitized before it is queued, in three layers: structural key names (key/token/secret/password/authorization/credential/apiKey are always in the list, and `sanitize.redactKeys` adds substrings), built-in secret patterns (API keys, GitHub tokens, AWS keys, bearer credentials, private keys) plus your `sanitize.redactPatterns` regexes, and character-budget truncation (prompt/completion 4000 each, tool arguments and results 2000 each, span attributes 512). If you want sizes without bodies, set `llm.prompt` and `llm.completion` to `false` and the records carry only sizes and counts.
+Not raw. Every record is sanitized before it is queued, in three layers: structural key names (key/token/secret/password/authorization/credential/apiKey are always in the list, and `sanitize.redactKeys` adds substrings), built-in secret patterns (API keys, GitHub tokens, AWS keys, bearer credentials, private keys) plus your `sanitize.redactPatterns` regexes, and character-budget truncation (prompt/completion 4000 each, tool arguments and results 2000 each, span attributes 512). If you want sizes without bodies, leave `llm.prompt`, `llm.completion` and `llm.reasoning` at their default `false` and the records carry only sizes and counts.
 
 </details>
 
@@ -279,7 +279,7 @@ It injects one service key (`storageDomain`), listens on three `session/*` event
 
 ## Known limitations
 
-- **Baseline `0.2.2-rc.1`** — the plugin is developed and tested against `@deepseek-ai/dsh@0.2.2-rc.1` (devDependencies and CI's primary ruler); `engines.dsh` (`>=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`) and the composite peer range keep every published line installable, and older baselines are covered by the second ruler (`typecheck:ci`) plus the compat workflow.
+- **Baseline `0.2.3-alpha.4`** — the plugin is developed and tested against `@deepseek-ai/dsh@0.2.3-alpha.4` (devDependencies and CI's primary ruler); `engines.dsh` (`>=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`) and the composite peer range keep every published line installable, and older baselines are covered by the second ruler (`typecheck:ci`) plus the compat workflow.
 - **Audit events are not persisted** — the exporter's own `observe/*` records are audit-only: on the current host line the session append gate admits surface events, so no `observe/*` event is written to the session log, and the plugin does not fake one with an unmarked append (that would make sessions unreadable). Treat `observe/status` output (needs `remote.enabled: true`) and the OTLP/Langfuse backends as the audit surface.
 - **Metrics bypass the retry/spool path** — OTLP metrics are aggregated cumulatively, so a lost flush self-heals on the next one (by design, not a bug).
 - **No sampling** — every enabled span family is exported; set `capture.*` switches and `batch.maxBufferRecords` for high-volume sessions.
@@ -301,12 +301,12 @@ If another observability plugin is installed in the same profile, mind two thing
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4` (adapted 2026-11-18): session format V4 represents a tool result as a first-class `role: 'tool'` message carrying top-level `toolCallId` + `content` + optional `isError` — the V3 `tool-result` content block is gone from the host's `ContentBlockMap`, and this plugin reads only the V4 shape (a pre-upgrade V3 log still projects through a read-only compatibility path). Session format V3's other traits carry over: the assistant stream is embedded in `assistant/message` / `assistant/attempt`, and the system prompt is surface node 0 (`system/message`); the plugin consumes only the live event stream and never reads session log files. `engines.dsh` is `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`; the profile install smoke is covered by the compat workflow. |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (adapted 2026-11-18): session format V4 represents a tool result as a first-class `role: 'tool'` message carrying top-level `toolCallId` + `content` + optional `isError` — the V3 `tool-result` content block is gone from the host's `ContentBlockMap`, and this plugin reads only the V4 shape (a pre-upgrade V3 log still projects through a read-only compatibility path). Session format V3's other traits carry over: the assistant stream is embedded in `assistant/message` / `assistant/attempt`, and the system prompt is surface node 0 (`system/message`); the plugin consumes only the live event stream and never reads session log files. `engines.dsh` is `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`; the profile install smoke is covered by the compat workflow. |
 | Node | `^22.19.0 \|\| >=24.9.0`, pure ESM (`"type": "module"`) |
 | Backends | OpenTelemetry OTLP/HTTP (traces + metrics, JSON encoding) and Langfuse (LLM observability) — either or both |
 | Model | Model-agnostic: it exports the session/event stream; no model calls are made |
 
-Peer dependencies: `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemastery ^3.18.5`, and `@deepseek-ai/dsh-llm`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-storage`, `@deepseek-ai/dsh-storage-domain`, `@deepseek-ai/dsh-storage-json`, `@deepseek-ai/dsh-typert-protocol` (`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`; devDependencies pinned to `0.2.2-rc.1`). `zod` is the only runtime dependency, used for durable-boundary validation of the offline buffer.
+Peer dependencies: `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemastery ^3.18.5`, and `@deepseek-ai/dsh-llm`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-storage`, `@deepseek-ai/dsh-storage-domain`, `@deepseek-ai/dsh-storage-json`, `@deepseek-ai/dsh-typert-protocol` (`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`; devDependencies pinned to `0.2.3-alpha.4`). `zod` is the only runtime dependency, used for durable-boundary validation of the offline buffer.
 
 ## Ecosystem & quality
 
@@ -322,10 +322,10 @@ Peer dependencies: `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemaste
 
 ```sh
 pnpm install               # node ^22.19 || >=24.9
-pnpm run typecheck         # tsc: src + tests against the 0.2.2-rc.1 devDeps (no tsconfig paths)
+pnpm run typecheck         # tsc: src + tests against the 0.2.3-alpha.4 devDeps (no tsconfig paths)
 pnpm run typecheck:ci      # tsc against the published line (no paths)
 pnpm run check:ruler-live  # canary: must fail to compile, proving the ruler is live (needs the checkout face)
-pnpm test                  # vitest: 126 tests, 18 suites (real Context/Session/storage seam)
+pnpm test                  # vitest: 148 tests, 18 suites (real Context/Session/storage seam)
 pnpm run test:coverage     # coverage gate (90/80/90/90)
 pnpm run build             # tsdown bundle + tsc declarations (lib/)
 pnpm run verify:self-contained  # dependency specs resolve from the registry

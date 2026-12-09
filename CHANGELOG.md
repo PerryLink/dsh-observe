@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.32] - 2026-12-09
+
+### Changed
+
+- **Prompt/completion/reasoning capture is opt-in now.** The three `llm.*` switches default to `false`; enabling an exporter alone no longer sends full conversation bodies. The README states explicitly that the built-in redaction covers secret shapes only, not names/phones/emails (use `dsh-mask` for PII).
+- **Compatibility stamps** now name `0.2.3-alpha.4` and the five-README test counts say 148.
+
 ## [0.2.27] - 2026-11-05
 
 ### Changed

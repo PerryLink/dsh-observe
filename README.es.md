@@ -277,7 +277,7 @@ Inyecta una clave de servicio (`storageDomain`), escucha tres eventos `session/*
 
 ## Limitaciones conocidas
 
-- **Base `0.2.2-rc.1`** — el plugin se desarrolla y prueba contra `@deepseek-ai/dsh@0.2.2-rc.1` (devDependencies y la regla principal de CI); `engines.dsh` (`>=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`) y el rango compuesto de peers mantienen instalable cada línea publicada, y las bases más antiguas las cubren la segunda regla (`typecheck:ci`) y el workflow de compatibilidad.
+- **Base `0.2.3-alpha.4`** — el plugin se desarrolla y prueba contra `@deepseek-ai/dsh@0.2.3-alpha.4` (devDependencies y la regla principal de CI); `engines.dsh` (`>=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`) y el rango compuesto de peers mantienen instalable cada línea publicada, y las bases más antiguas las cubren la segunda regla (`typecheck:ci`) y el workflow de compatibilidad.
 - **Los eventos de auditoría no se persisten** — los registros `observe/*` del propio exportador son solo de auditoría: en la línea actual del host la compuerta de append de sesión solo admite eventos de superficie, así que ningún evento `observe/*` se escribe en el log de sesión, y el plugin no falsifica uno con un append sin marcar (eso haría ilegibles las sesiones). Usa la salida de `observe/status` (requiere `remote.enabled: true`) y los backends OTLP/Langfuse como superficie de auditoría.
 - **Las métricas evitan la ruta de reintento/spool** — las métricas OTLP se agregan de forma acumulativa, así que un vaciado perdido se recupera en el siguiente (por diseño, no es un fallo).
 - **Sin muestreo** — se exporta toda familia de spans habilitada; para sesiones de gran volumen ajusta los interruptores `capture.*` y `batch.maxBufferRecords`.
@@ -299,12 +299,12 @@ Si hay otro plugin de observabilidad en el mismo perfil, atención a dos cosas: 
 
 | Dimensión | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4` (adaptado el 2026-11-18): el formato de sesión V4 representa el resultado de una herramienta como un mensaje de primera clase `role: 'tool'` con `toolCallId` + `content` + `isError` opcional en el nivel superior — el bloque de contenido `tool-result` de V3 ya no está en el `ContentBlockMap` del host, y este plugin solo lee la forma V4 (un log V3 anterior a la actualización todavía se proyecta por una ruta de compatibilidad de solo lectura). Los demás rasgos del formato V3 se mantienen: el flujo del asistente va embebido en `assistant/message` / `assistant/attempt`, y el system prompt es el nodo 0 de la superficie (`system/message`); el plugin consume solo el flujo de eventos en vivo y nunca lee ficheros de log de sesión. `engines.dsh` es `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`; el humo de instalación del perfil lo cubre el workflow de compatibilidad. |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (adaptado el 2026-11-18): el formato de sesión V4 representa el resultado de una herramienta como un mensaje de primera clase `role: 'tool'` con `toolCallId` + `content` + `isError` opcional en el nivel superior — el bloque de contenido `tool-result` de V3 ya no está en el `ContentBlockMap` del host, y este plugin solo lee la forma V4 (un log V3 anterior a la actualización todavía se proyecta por una ruta de compatibilidad de solo lectura). Los demás rasgos del formato V3 se mantienen: el flujo del asistente va embebido en `assistant/message` / `assistant/attempt`, y el system prompt es el nodo 0 de la superficie (`system/message`); el plugin consume solo el flujo de eventos en vivo y nunca lee ficheros de log de sesión. `engines.dsh` es `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`; el humo de instalación del perfil lo cubre el workflow de compatibilidad. |
 | Node | `^22.19.0 \|\| >=24.9.0`, ESM puro (`"type": "module"`) |
 | Backends | OpenTelemetry OTLP/HTTP (trazas + métricas, codificación JSON) y Langfuse (observabilidad LLM) — uno u otro, o ambos |
 | Modelo | Independiente del modelo: exporta el flujo session/event; no realiza llamadas a modelos |
 
-Dependencias peer: `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemastery ^3.18.5`, y `@deepseek-ai/dsh-llm`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-storage`, `@deepseek-ai/dsh-storage-domain`, `@deepseek-ai/dsh-storage-json`, `@deepseek-ai/dsh-typert-protocol` (`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`; devDependencies fijadas a `0.2.2-rc.1`). `zod` es la única dependencia de ejecución, usada para la validación de la frontera durable del búfer offline.
+Dependencias peer: `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemastery ^3.18.5`, y `@deepseek-ai/dsh-llm`, `@deepseek-ai/dsh-session`, `@deepseek-ai/dsh-storage`, `@deepseek-ai/dsh-storage-domain`, `@deepseek-ai/dsh-storage-json`, `@deepseek-ai/dsh-typert-protocol` (`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0`; devDependencies fijadas a `0.2.3-alpha.4`). `zod` es la única dependencia de ejecución, usada para la validación de la frontera durable del búfer offline.
 
 ## Ecosistema y calidad
 
@@ -320,10 +320,10 @@ Dependencias peer: `@deepseek-ai/cordis ^4.0.5-alpha.1`, `@deepseek-ai/schemaste
 
 ```sh
 pnpm install               # node ^22.19 || >=24.9
-pnpm run typecheck         # tsc: src + tests contra las devDeps 0.2.2-rc.1 (sin paths de tsconfig)
+pnpm run typecheck         # tsc: src + tests contra las devDeps 0.2.3-alpha.4 (sin paths de tsconfig)
 pnpm run typecheck:ci      # tsc contra la línea publicada (sin paths)
 pnpm run check:ruler-live  # canario: debe fallar al compilar, lo que prueba que la regla sigue viva (requiere la cara checkout)
-pnpm test                  # vitest: 126 tests, 18 suites (costura real de Context/Session/storage)
+pnpm test                  # vitest: 148 tests, 18 suites (costura real de Context/Session/storage)
 pnpm run test:coverage     # puerta de cobertura (90/80/90/90)
 pnpm run build             # bundle tsdown + declaraciones tsc (lib/)
 pnpm run verify:self-contained  # las dependencias se resuelven desde el registry

@@ -330,10 +330,10 @@ export const Config: z<Config> = z.object({
     llm: z.boolean().default(true),
   }).default({ turns: true, steps: true, tools: true, llm: true }),
   llm: z.object({
-    prompt: z.boolean().default(true),
-    completion: z.boolean().default(true),
-    reasoning: z.boolean().default(true),
-  }).default({ prompt: true, completion: true, reasoning: true }),
+    prompt: z.boolean().default(false),
+    completion: z.boolean().default(false),
+    reasoning: z.boolean().default(false),
+  }).default({ prompt: false, completion: false, reasoning: false }),
   metadata: z.object({
     sessionId: z.boolean().default(true),
     cwd: z.boolean().default(false),
