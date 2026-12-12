@@ -16,6 +16,7 @@ import Storage from '@deepseek-ai/dsh-storage'
 import { apply as jsonApply, Config as jsonConfig } from '@deepseek-ai/dsh-storage-json'
 import { apply as domainApply, Config as domainConfig } from '@deepseek-ai/dsh-storage-domain'
 import SessionStore from '@deepseek-ai/dsh-session-store'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import { buildSessionHeader, checkSessionLog, SessionId } from '@deepseek-ai/dsh-session'
 import type { Session, SessionEvent, SessionHeader, SessionHeaderMeta, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import { ArraySessionData } from '@deepseek-ai/dsh-session-data'
@@ -43,7 +44,10 @@ export interface CreateSessionOptions {
  */
 export function createSession(ctx: Context, id: SessionId, options: CreateSessionOptions = {}): Session {
   const header = options.header ?? buildSessionHeader(id, options.meta)
-  const data = new ArraySessionData(checkSessionLog(id, header, options.seed, options.inheritedEventCount, 'snapshot'))
+  const data = new ArraySessionData(
+    checkSessionLog(id, header, options.seed, options.inheritedEventCount, 'snapshot'),
+    ctx.sessionData,
+  )
   const session = ctx.sessions.prepare(data, { mode: 'create' })
   ctx.effect(function* () {
     const detach = ctx.sessions.enter(session)
@@ -79,6 +83,10 @@ export interface BaseHarness {
  */
 export async function mountBase(sessionId = 'observe-harness'): Promise<BaseHarness> {
   const ctx = new Context()
+  // 0.2.3-alpha.4 -> 0.3.0-alpha.1: array session data binds the `sessionData`
+  // service it is constructed with, so the harness mounts the persisted data
+  // service before creating the first Session.
+  await ctx.plugin(PersistedSessionDataService)
   await ctx.plugin(SessionStore)
   const session = createSession(ctx, SessionId(sessionId))
   const root = await mkdtemp(path.join(tmpdir(), 'observe-test-'))

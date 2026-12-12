@@ -25,11 +25,11 @@ allowBuilds:
 # walks failed rows itself (`rethrowFirstFailedRow()`) rather than trusting
 # `Tree.await()` to rethrow, keeping the invalid-config assertions loud.
 overrides:
-  '@deepseek-ai/cordis': 4.2.0-alpha.3
-  '@deepseek-ai/cordis-plugin-include': 1.2.0-alpha.3
-  '@deepseek-ai/cordis-plugin-loader': 1.2.0-alpha.3
-  '@deepseek-ai/cosmokit': 1.10.0-alpha.3
-  '@deepseek-ai/schemastery': 3.20.0-alpha.3
+  '@deepseek-ai/cordis': 4.2.0-alpha.4
+  '@deepseek-ai/cordis-plugin-include': 1.2.0-alpha.4
+  '@deepseek-ai/cordis-plugin-loader': 1.2.0-alpha.4
+  '@deepseek-ai/cosmokit': 1.10.0-alpha.4
+  '@deepseek-ai/schemastery': 3.20.0-alpha.4
 
 # The pinned host family is published inside the registry's minimum-release-age
 # window by design (every batch pins the newest published line); this
@@ -37,11 +37,11 @@ overrides:
 # as the auditable record of which lines this batch pinned.
 minimumReleaseAgeExclude:
   - '@deepseek-ai/*'
-  - '@deepseek-ai/cordis@4.2.0-alpha.3 || 0.2.3-alpha.4'
-  - '@deepseek-ai/cordis-plugin-include@1.2.0-alpha.3 || 0.2.3-alpha.4'
-  - '@deepseek-ai/cordis-plugin-loader@1.2.0-alpha.3 || 0.2.3-alpha.4'
-  - '@deepseek-ai/cosmokit@1.10.0-alpha.3 || 0.2.3-alpha.4'
-  - '@deepseek-ai/schemastery@3.20.0-alpha.3 || 0.2.3-alpha.4'
+  - '@deepseek-ai/cordis@4.2.0-alpha.4 || 0.3.0-alpha.1'
+  - '@deepseek-ai/cordis-plugin-include@1.2.0-alpha.4 || 0.3.0-alpha.1'
+  - '@deepseek-ai/cordis-plugin-loader@1.2.0-alpha.4 || 0.3.0-alpha.1'
+  - '@deepseek-ai/cosmokit@1.10.0-alpha.4 || 0.3.0-alpha.1'
+  - '@deepseek-ai/schemastery@3.20.0-alpha.4 || 0.3.0-alpha.1'
 
 # The exact alpha pins are published inside the 24h minimum-release-age window
 # by design; the exclusion list above is the primary mechanism, and this
