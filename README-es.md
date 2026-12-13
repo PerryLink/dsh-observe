@@ -7,7 +7,7 @@
 
 # dsh-observe
 
-Versión actual `0.2.36`.
+Versión actual `0.2.37`.
 
 **Convierte cada sesión en trazas OTLP estándar y observaciones de Langfuse—saneado antes de salir, sin exportar nada por defecto.**
 
@@ -50,6 +50,12 @@ dsh plugin --profile <name> add dsh-observe
 ![dsh-observe: mockup ilustrativo (salida real renderizada) de terminal](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-demo.gif)
 
 *Mockup ilustrativo: fotogramas animados renderizados a partir de la salida real del comando en este repositorio (no es una captura de pantalla).*
+
+**Captura real de la interfaz web de DSH** (capturada el 2026-12-13 con `dsh web` tras instalar este paquete en un `DSH_HOME` aislado mediante `dsh plugin --profile web add`: la página de detalle del plugin en Plugins → Installed, con el nombre, la versión y el estado de los componentes `1 total · 1 running`):
+
+![dsh-observe captura real de la interfaz web de DSH: página de detalle del plugin en Plugins -> Installed, con el nombre Observe, la versión v0.2.37 y el estado de los componentes 1 total · 1 running](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-plugins-card-2026-12-13.png)
+
+*Esta imagen es una captura real de la interfaz web de DSH, no un render; la imagen anterior sigue siendo un mockup ilustrativo.*
 
 ## Instalación en tres pasos
 

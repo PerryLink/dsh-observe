@@ -7,7 +7,7 @@
 
 # dsh-observe
 
-Current version `0.2.36`.
+Current version `0.2.37`.
 
 **Turn every session into standard OTLP traces and Langfuse observations—sanitized before anything leaves, exporting nothing by default.**
 
@@ -128,6 +128,12 @@ This plugin registers **no model tools** and no user-facing command — it is a 
 ![dsh-observe: illustrative terminal-output render](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-demo.gif)
 
 *Illustrative mockup: animated frames rendered from the real command output in this repository (not a screenshot).*
+
+**Real DSH Web UI screenshot** (captured on 2026-12-13 with `dsh web` after installing this package into an isolated `DSH_HOME` via `dsh plugin --profile web add`: the Plugins → Installed plugin detail page, showing the name, version and component status `1 total · 1 running`):
+
+![dsh-observe real DSH Web UI screenshot: Plugins -> Installed plugin detail page showing the name Observe, version v0.2.37 and component status 1 total · 1 running](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-plugins-card-2026-12-13.png)
+
+*This image is a real DSH Web UI screenshot, not a render; the older image above remains an illustrative mockup.*
 
 There is no manual trigger: after installation, turn `enabled` on with the minimal configuration above and restart; traces and metrics show up in the OTLP backend, observations show up in Langfuse. To confirm it is collecting, look at the first trace the backend receives; to confirm it is shipping, watch `observe/status` queue depths fall back as the session progresses.
 

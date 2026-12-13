@@ -7,7 +7,7 @@
 
 # dsh-observe
 
-वर्तमान संस्करण `0.2.36`।
+वर्तमान संस्करण `0.2.37`।
 
 **हर सत्र को मानक OTLP ट्रेस और Langfuse अवलोकन में बदलें—बाहर जाने से पहले सैनिटाइज़, डिफ़ॉल्ट रूप से कुछ भी नहीं भेजा जाता।**
 
@@ -50,6 +50,12 @@ dsh plugin --profile <name> add dsh-observe
 ![dsh-observe का इलस्ट्रेटिव टर्मिनल-आउटपुट रेंडर](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-demo.gif)
 
 *इलस्ट्रेटिव मॉकअप: इस रिपॉज़िटरी में असली कमांड आउटपुट से रेंडर किए गए एनिमेटेड फ़्रेम (स्क्रीनशॉट नहीं)।*
+
+**DSH वेब UI का वास्तविक स्क्रीनशॉट** (2026-12-13 को अलग `DSH_HOME` में `dsh plugin --profile web add` से इस पैकेज को इंस्टॉल करके `dsh web` से कैप्चर किया गया: Plugins → Installed प्लगइन विवरण पृष्ठ, जिसमें नाम, संस्करण और कंपोनेंट स्थिति `1 total · 1 running` दिखती है):
+
+![dsh-observe का वास्तविक DSH वेब UI स्क्रीनशॉट: Plugins -> Installed प्लगइन विवरण पृष्ठ, जिसमें नाम Observe, संस्करण v0.2.37 और कंपोनेंट स्थिति 1 total · 1 running दिखती है](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-plugins-card-2026-12-13.png)
+
+*यह छवि DSH वेब UI का वास्तविक स्क्रीनशॉट है, रेंडर नहीं; ऊपर की पुरानी छवि इलस्ट्रेटिव मॉकअप ही है।*
 
 ## तीन चरणों में शुरुआत
 

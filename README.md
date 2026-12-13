@@ -7,7 +7,7 @@
 
 # dsh-observe
 
-当前版本 `0.2.36`。
+当前版本 `0.2.37`。
 
 **把每次会话变成标准 OTLP trace 与 Langfuse 观测——发出去之前先脱敏，默认什么都不发。**
 
@@ -43,6 +43,12 @@ dsh plugin --profile <name> add dsh-observe
 ![dsh-observe 终端输出示意渲染](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-demo.gif)
 
 *示意动图（Illustrative mockup）：由本仓库真实命令输出渲染的示意帧，不是真实截图。*
+
+**真实 DSH Web UI 截图**（2026-12-13 在隔离的 `DSH_HOME` 中用 `dsh plugin --profile web add` 安装本包后由 `dsh web` 捕获：Plugins → Installed 插件详情页，显示名称、版本与组件状态 `1 total · 1 running`）：
+
+![dsh-observe 的真实 DSH Web UI 截图：Plugins → Installed 插件详情页，显示名称 Observe、版本 v0.2.37 与组件状态 1 total · 1 running](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-plugins-card-2026-12-13.png)
+
+*本图是真实 DSH Web UI 截图，不是渲染图；上方旧图仍标注为 Illustrative mockup 示意渲染。*
 
 `dsh-observe` 把 harness 的 `session/event` 流翻译成标准可观测协议：一个 turn 一条 trace，step、工具调用与 LLM 生成各是一个 span，token 与成本是累计指标，prompt/completion 正文先脱敏截断再入队。它只做导出——不注册任何模型工具、不注册用户可见命令，全部行为由配置决定；配置了 OTLP 或 Langfuse 之后重启，数据自己流走，没配置就什么都不采集。
 

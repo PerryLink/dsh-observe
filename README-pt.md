@@ -7,7 +7,7 @@
 
 # dsh-observe
 
-Versão atual `0.2.36`.
+Versão atual `0.2.37`.
 
 **Transforme cada sessão em traces OTLP padrão e observações do Langfuse—saneado antes de sair, sem exportar nada por padrão.**
 
@@ -50,6 +50,12 @@ O `dsh-observe` traduz o fluxo `session/event` do harness em protocolos de obser
 ![dsh-observe: mockup ilustrativo (saída real renderizada) de terminal](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-demo.gif)
 
 *Mockup ilustrativo: quadros animados renderizados a partir da saída real do comando neste repositório (não é uma captura de tela).*
+
+**Captura real da interface web do DSH** (capturada em 2026-12-13 com `dsh web` após instalar este pacote em um `DSH_HOME` isolado via `dsh plugin --profile web add`: a página de detalhes do plugin em Plugins → Installed, com o nome, a versão e o estado dos componentes `1 total · 1 running`):
+
+![dsh-observe captura real da interface web do DSH: página de detalhes do plugin em Plugins -> Installed, com o nome Observe, a versão v0.2.37 e o estado dos componentes 1 total · 1 running](https://raw.githubusercontent.com/PerryLink/dsh-observe/main/docs/assets/dsh-observe-plugins-card-2026-12-13.png)
+
+*Esta imagem é uma captura real da interface web do DSH, não um render; a imagem anterior continua sendo um mockup ilustrativo.*
 
 ## Instalação em três passos
 

@@ -14,5 +14,69 @@
     "gifSeconds": 4
   },
   "illustrative": true,
-  "illustrativeNote": "Images are illustrative mockups rendered from real command output, not screenshots."
+  "illustrativeNote": "Only the generated artwork under docs/assets is illustrative. The realCaptures entry below is a REAL screenshot of the DeepSeek Harness Web UI rendering the installed plugin's Plugins detail page under an isolated DSH_HOME.",
+  "realCaptures": [
+    {
+      "path": "docs/assets/dsh-observe-plugins-card-2026-12-13.png",
+      "kind": "plugins-card",
+      "real": true,
+      "illustrative": false,
+      "surface": "DSH Web UI: sidebar Plugins -> Installed plugin card -> plugin detail page (name + version badge, rendered README, Components section)",
+      "captured_at": "2026-12-13T23:14:12+08:00",
+      "host": {
+        "dsh_version": "0.3.0-rc.1",
+        "dsh_build": "0.3.0-rc.1-bb6cdc3-dirty",
+        "cli": "host checkout CLI: node --import tsx/esm apps/cli/src/bin.ts (read-only checkout /home/yy/deepseek-harness)",
+        "browser": "Chromium (Playwright 1.61.1) headless, --no-sandbox",
+        "viewport": "1440x900",
+        "device_scale_factor": 1
+      },
+      "install": {
+        "command": "DSH_HOME=<isolated mktemp dir> node --import tsx/esm apps/cli/src/bin.ts plugin --profile web add /mnt/d/Projects/dsh/plugins/dsh-observe",
+        "flavor": "local path (pnpm link:) — the profile links this checkout; no registry download of the plugin itself",
+        "profile": "web",
+        "isolation": "fresh mktemp -d /tmp/dd-* DSH_HOME per repo; the root ~/.dsh is never written; the capture token is read from the server log and never echoed"
+      },
+      "serve": {
+        "command": "DSH_HOME=<same isolated dir> node --import tsx/esm apps/cli/src/bin.ts web --no-open --port <port>"
+      },
+      "capture": {
+        "url": "http://127.0.0.1:<port>/?token=<redacted>",
+        "selector_path": [
+          "button.CHBlSW_panelRow (text \"Plugins\")",
+          "[data-plugin-package=\"dsh-observe\"]",
+          "detail page scroll container (div[overflow-y:auto], scrolled 70px)",
+          "[class*=\"sectionHead\"] [class*=\"sectionCount\"] (Components: \"1 total · 1 running\")"
+        ],
+        "screenshot": "docs/assets/dsh-observe-plugins-card-2026-12-13.png",
+        "screenshot_sha256": "b17bf96240132a4f2358926be04c56fe67ca4ff6ee54966d97edd4f39c37b689"
+      },
+      "assertions": {
+        "installed_card_present": true,
+        "detail_page_opened": true,
+        "display_name": "Observe",
+        "version_badge": "v0.2.37",
+        "package_version": "0.2.37",
+        "components": "1 total · 1 running",
+        "current_version_text": "Current version | 0.2.37",
+        "components_total": 1,
+        "components_running": 1,
+        "component_row_status": "Running",
+        "name_and_components_visible_in_frame": true,
+        "png": "1440x900",
+        "png_bytes": 97934,
+        "page_errors": []
+      },
+      "blockedSurfaces": [
+        {
+          "surface": "exporter backends live data (OTLP / Langfuse)",
+          "status": "not-exercised",
+          "reason": "the plugin is disabled by default and no exporter backend was configured in the isolated profile (exporting is an explicit opt-in), so no trace/metric left the host. The Plugins detail page is the user-visible surface and reports the component Running."
+        }
+      ],
+      "screenshots": [
+        "docs/assets/dsh-observe-plugins-card-2026-12-13.png"
+      ]
+    }
+  ]
 }
