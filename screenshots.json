@@ -3,12 +3,14 @@
     "path": "docs/assets/dsh-observe-hero.png",
     "kind": "hero",
     "alt": "dsh-observe terminal output",
-    "caption": "Real dsh-observe test run; 138 tests passed."
+    "caption": "Illustrative mockup: rendered from dsh-observe test run; 138 tests passed.",
+    "illustrative": true
   },
   {
     "path": "docs/assets/dsh-observe-demo.gif",
     "kind": "demo",
     "alt": "Animated dsh-observe terminal session",
-    "caption": "The same run, assembled line by line."
+    "caption": "Illustrative mockup: The same run, assembled line by line.",
+    "illustrative": true
   }
 ]
