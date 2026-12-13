@@ -7,6 +7,8 @@
 
 # dsh-observe
 
+Versão atual `0.2.36`.
+
 **Transforme cada sessão em traces OTLP padrão e observações do Langfuse—saneado antes de sair, sem exportar nada por padrão.**
 
 Exportador de observabilidade para o DeepSeek Harness: spans de turn/step/chamada de ferramenta/geração LLM, métricas de tokens e custo em USD, lotes assíncronos, buffer offline limitado e novas tentativas com backoff exponencial; use OTLP, Langfuse ou ambos.
@@ -299,7 +301,7 @@ Se houver outro plugin de observabilidade no mesmo perfil, atenção a duas cois
 
 | Dimensão | Estado |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (adaptado em 2026-11-18): o formato de sessão V4 representa o resultado de uma ferramenta como uma mensagem de primeira classe `role: 'tool'` com `toolCallId` + `content` + `isError` opcional no nível superior — o bloco de conteúdo `tool-result` do V3 saiu do `ContentBlockMap` do host, e este plugin lê só a forma V4 (um log V3 anterior à atualização ainda é projetado por um caminho de compatibilidade somente leitura). Os demais traços do formato V3 continuam: o fluxo do assistente vem embutido em `assistant/message` / `assistant/attempt`, e o system prompt é o nó 0 da superfície (`system/message`); o plugin consome apenas o fluxo de eventos ao vivo e nunca lê arquivos de log de sessão. `engines.dsh` é `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`; o teste de fumaça de instalação do perfil é coberto pelo workflow de compatibilidade. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.1` (verificado em 2026-12-12; formato de sessão V4 adaptado em 2026-11-18): o formato de sessão V4 representa o resultado de uma ferramenta como uma mensagem de primeira classe `role: 'tool'` com `toolCallId` + `content` + `isError` opcional no nível superior — o bloco de conteúdo `tool-result` do V3 saiu do `ContentBlockMap` do host, e este plugin lê só a forma V4 (um log V3 anterior à atualização ainda é projetado por um caminho de compatibilidade somente leitura). Os demais traços do formato V3 continuam: o fluxo do assistente vem embutido em `assistant/message` / `assistant/attempt`, e o system prompt é o nó 0 da superfície (`system/message`); o plugin consome apenas o fluxo de eventos ao vivo e nunca lê arquivos de log de sessão. `engines.dsh` é `>=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`; o teste de fumaça de instalação do perfil é coberto pelo workflow de compatibilidade. |
 | Node | `^22.19.0 \|\| >=24.9.0`, ESM puro (`"type": "module"`) |
 | Backends | OpenTelemetry OTLP/HTTP (traces + métricas, codificação JSON) e Langfuse (observabilidade LLM) — um ou outro, ou ambos |
 | Modelo | Independente de modelo: exporta o fluxo session/event; não faz chamadas a modelos |

@@ -67,6 +67,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: the compatibility table now describes the DeepSeek Harness `dsh-v0.3.0-rc.1` line the header already verified on 2026-12-12 — while keeping the 2026-11-18 session-format-V4 adaptation note — and its `engines.dsh` range now matches `package.json` (`>=0.2.1-0 <0.3.0 || >=0.2.2-0 <0.3.0 || >=0.2.3-0 <0.3.0-0`). The Spanish, Portuguese and Hindi READMEs now state the current version like the Chinese and English ones. No code change.
+
 ## [0.2.36] - 2026-12-13
 
 ### Changed
