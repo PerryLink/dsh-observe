@@ -43,6 +43,7 @@ Needs: Pillow + msyh.ttc / msyhbd.ttc / consola.ttf / consolab.ttf /
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 import sys
@@ -51,6 +52,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "assets")
+with open(os.path.join(ROOT, "package.json"), encoding="utf-8") as _fh:
+    PACKAGE_VERSION = json.load(_fh)["version"]
 
 FONT_CJK = r"C:\Windows\Fonts\msyh.ttc"
 FONT_CJK_BOLD = r"C:\Windows\Fonts\msyhbd.ttc"
@@ -160,7 +163,7 @@ COPY = {
         footer="dsh plugin --profile web add dsh-observe",
     ),
 }
-META = "v0.2.30 · DSH 0.2.x · Node ^22.19 · Apache-2.0"
+META = f"v{PACKAGE_VERSION} · DSH 0.2.x · Node ^22.19 · Apache-2.0"
 
 ROWS = [
     # kind, name, bar start, bar end (px of 328), duration, inline tokens
@@ -501,7 +504,7 @@ def flow_svg(skin: str) -> str:
                 "bounded spool · deterministic ids")
     check_svg(subtitle, 13.5, "sans", 690, "flow subtitle")
     add(svg_text(44, 86, subtitle, 13.5, "sans", sub))
-    add(svg_text(1056, 56, "v0.2.30 · OTLP/HTTP + Langfuse", 12, "mono",
+    add(svg_text(1056, 56, f"v{PACKAGE_VERSION} · OTLP/HTTP + Langfuse", 12, "mono",
                  faint, anchor="end"))
     add(svg_text(1056, 84, "solid = sync · dashed = async / optional",
                  11.5, "sans", faint, anchor="end"))
