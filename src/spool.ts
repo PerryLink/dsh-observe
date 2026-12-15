@@ -167,9 +167,13 @@ export class Spool implements SpoolSurface {
    */
   async remove(batches: readonly SpoolBatch[]): Promise<void> {
     await Promise.all(batches.map(batch => this.table.delete(batch.key)))
-    for (const batch of batches) {
-      this.bufferedRecords -= batch.records.length
-    }
+    // Recompute from the table: a stored batch may contain records that
+    // failed isExportRecord and were stripped from batch.records by peek(),
+    // so subtracting the valid count would leave bufferedRecords permanently
+    // overestimated and later pushes would evict live batches.
+    let total = 0
+    for (const [, value] of this.table.entries()) total += value.records.length
+    this.bufferedRecords = total
   }
 
   /**

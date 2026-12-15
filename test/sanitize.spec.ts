@@ -47,6 +47,13 @@ describe('truncate', () => {
     expect(truncate('abcdef', 0)).toBe('')
     expect(truncate('abcdef', 1)).toBe('…')
   })
+
+  it('does not split a surrogate pair at the truncation boundary', () => {
+    const out = truncate('ab😀cd', 4)
+    expect(out).toBe('ab…')
+    expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(out)).toBe(false)
+    expect(out.length).toBeLessThanOrEqual(4)
+  })
 })
 
 describe('tokenizeKey', () => {

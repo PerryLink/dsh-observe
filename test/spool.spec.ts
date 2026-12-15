@@ -105,6 +105,25 @@ describe('spool round trip', () => {
     }
   })
 
+  it('keeps the record bound accurate after removing a batch that held invalid records', async () => {
+    const base = await mountBase('spool-invalid-remove-accounting')
+    try {
+      const { domain, spool } = await open(base, 2)
+      await spool.push('otlp', [record(1, 'a')])
+      await domain.table('spool').put('otlp:0000000000000099', { createdAt: 5, records: ['not-a-record'] })
+      const peeked = spool.peek('otlp', 10)
+      await spool.remove(peeked.batches)
+      await spool.push('otlp', [record(2, 'b')])
+      await spool.push('otlp', [record(3, 'c')])
+      // Both new records fit under the bound of 2; stale accounting used to
+      // evict the first one.
+      expect(spool.counts().otlp.records).toBe(2)
+      await domain.close()
+    } finally {
+      await unmountBase(base)
+    }
+  })
+
   it('resumes the batch sequence across a reopen', async () => {
     const base = await mountBase('spool-resume')
     try {

@@ -24,7 +24,14 @@ export function truncate(text: string, budget: number): string {
   if (text.length <= budget) return text
   if (budget <= 0) return ''
   if (budget === 1) return '…'
-  return `${text.slice(0, budget - 1)}…`
+  let cut = budget - 1
+  // Do not cut a surrogate pair in half: replacing it with U+FFFD would
+  // corrupt the exported text (and the marker would follow a lone high half).
+  if (cut > 0) {
+    const code = text.charCodeAt(cut - 1)
+    if (code >= 0xD800 && code <= 0xDBFF) cut -= 1
+  }
+  return `${text.slice(0, cut)}…`
 }
 
 /**
