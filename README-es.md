@@ -7,7 +7,7 @@
 
 # dsh-observe
 
-Versión actual `0.2.39`.
+Versión actual `0.2.40`.
 
 **Convierte cada sesión en trazas OTLP estándar y observaciones de Langfuse—saneado antes de salir, sin exportar nada por defecto.**
 

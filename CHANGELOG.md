@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.40] - 2026-12-17
+
+### Changed
+
+- Rebaseline to DeepSeek Harness 0.3.0-rc.3 (Cordis 4.2.1): refresh devDependencies, compatibility list, compat matrix, docs and lockfile; refresh README/asset version labels.
+- Raise `engines.node` to `^24.22.3 || >=26.13.1` and run CI plus the release workflow on Node 24. No runtime behavior changes.
+
 ## [0.2.39] - 2026-12-15
 
 ### Fixed
