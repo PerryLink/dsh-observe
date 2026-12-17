@@ -163,7 +163,7 @@ COPY = {
         footer="dsh plugin --profile web add dsh-observe",
     ),
 }
-META = f"v{PACKAGE_VERSION} · DSH 0.2.x · Node ^22.19 · Apache-2.0"
+META = f"v{PACKAGE_VERSION} · DSH 0.3.x · Node ^24.22.3 · Apache-2.0"
 
 ROWS = [
     # kind, name, bar start, bar end (px of 328), duration, inline tokens
