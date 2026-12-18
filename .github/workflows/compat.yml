@@ -56,7 +56,7 @@ jobs:
       # installable; a failure on one line must not hide the other.
       fail-fast: false
       matrix:
-        dsh: ['0.2.1-alpha.1', '0.3.0-rc.3']
+        dsh: ['0.2.1-alpha.1', '0.3.0-rc.3', '0.3.0-rc.4']
     steps:
       - uses: actions/checkout@v7
 
