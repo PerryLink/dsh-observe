@@ -36,11 +36,11 @@ overrides:
 # as the auditable record of which lines this batch pinned.
 minimumReleaseAgeExclude:
   - '@deepseek-ai/*'
-  - '@deepseek-ai/cordis@4.2.0 || 4.2.1 || 0.3.0-alpha.1 || 0.3.0-rc.3'
-  - '@deepseek-ai/cordis-plugin-include@1.2.0 || 0.3.0-alpha.1 || 0.3.0-rc.3'
-  - '@deepseek-ai/cordis-plugin-loader@1.2.0 || 0.3.0-alpha.1 || 0.3.0-rc.3'
-  - '@deepseek-ai/cosmokit@1.10.0 || 0.3.0-alpha.1 || 0.3.0-rc.3'
-  - '@deepseek-ai/schemastery@3.20.0 || 0.3.0-alpha.1 || 0.3.0-rc.3'
+  - '@deepseek-ai/cordis@4.2.1 || 4.2.1 || 0.3.0-alpha.1 || 0.3.0-rc.3 || 0.3.0-rc.4'
+  - '@deepseek-ai/cordis-plugin-include@1.2.1 || 0.3.0-alpha.1 || 0.3.0-rc.3 || 0.3.0-rc.4'
+  - '@deepseek-ai/cordis-plugin-loader@1.2.1 || 0.3.0-alpha.1 || 0.3.0-rc.3 || 0.3.0-rc.4'
+  - '@deepseek-ai/cosmokit@1.10.1 || 0.3.0-alpha.1 || 0.3.0-rc.3 || 0.3.0-rc.4'
+  - '@deepseek-ai/schemastery@3.20.1 || 0.3.0-alpha.1 || 0.3.0-rc.3 || 0.3.0-rc.4'
 
 # The exact alpha pins are published inside the 24h minimum-release-age window
 # by design; the exclusion list above is the primary mechanism, and this

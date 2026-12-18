@@ -7,13 +7,13 @@
 
 # dsh-observe
 
-当前版本 `0.2.40`。
+当前版本 `0.2.41`。
 
 **把每次会话变成标准 OTLP trace 与 Langfuse 观测——发出去之前先脱敏，默认什么都不发。**
 
 面向 DeepSeek Harness 的可观测性导出器：turn/step/工具调用/LLM 生成 span，token 与 USD 成本指标，异步批量、有界离线缓冲、指数退避重试；OTLP 与 Langfuse 接其一或两个都接。
 
-最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.3`（2026-12-17）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [简体中文](README.md) · [English](README-en.md) · [Español](README-es.md) · [Português](README-pt.md) · [हिन्दी](README-hi.md)
 
@@ -285,7 +285,7 @@ session/event 流
 
 ## 已知限制
 
-- **基线 `0.3.0-rc.3`** —— 插件针对 `@deepseek-ai/dsh@0.3.0-rc.3` 开发与测试（devDependencies 与 CI 的主尺子）；`engines.dsh` 的 `>=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0` 与 peer 复合范围让每条已发布线都可安装，更旧的基线由第二把尺子（`typecheck:ci`）与 compat 工作流覆盖。
+- **基线 `0.3.0-rc.4`** —— 插件针对 `@deepseek-ai/dsh@0.3.0-rc.4` 开发与测试（devDependencies 与 CI 的主尺子）；`engines.dsh` 的 `>=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0` 与 peer 复合范围让每条已发布线都可安装，更旧的基线由第二把尺子（`typecheck:ci`）与 compat 工作流覆盖。
 - **审计事件不落盘** —— 本插件自身的 `observe/*` 记录仅作审计：当前宿主线的会话 append 闸门只接纳 surface 事件，因此不会有 `observe/*` 事件写入会话日志；插件也不会用未标记 append 伪造一条（那会让会话不可读）。审计面请以 `observe/status` 输出（需 `remote.enabled: true`）与 OTLP/Langfuse 后端为准。
 - **Metrics 不走重试/缓冲路径** —— OTLP metrics 按累计聚合，丢失一次 flush 会在下一次自愈（设计如此，非缺陷）。
 - **无采样** —— 每个启用的 span 族都会导出；大流量会话请调整 `capture.*` 开关与 `batch.maxBufferRecords`。
@@ -307,12 +307,12 @@ session/event 流
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.3`（2026-12-17 已核验；会话格式 V4 于 2026-11-18 适配）：会话格式 V4 把工具结果改为 `role: 'tool'` 的一等消息，顶层携带 `toolCallId` + `content` + 可选 `isError` —— V3 的 `tool-result` 内容块已从宿主 `ContentBlockMap` 移除，本插件只读 V4 形状（升级前的 V3 日志仍可经只读兼容路径投影）。会话格式 V3 的其余特征沿用：助手流内嵌到 `assistant/message` / `assistant/attempt`，系统提示词为 surface 节点 0（`system/message`）；本插件只消费实时事件流，从不读取会话日志文件。`engines.dsh` 为 `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`，profile 安装冒烟由 compat 工作流覆盖。 |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18 已核验；会话格式 V4 于 2026-11-18 适配）：会话格式 V4 把工具结果改为 `role: 'tool'` 的一等消息，顶层携带 `toolCallId` + `content` + 可选 `isError` —— V3 的 `tool-result` 内容块已从宿主 `ContentBlockMap` 移除，本插件只读 V4 形状（升级前的 V3 日志仍可经只读兼容路径投影）。会话格式 V3 的其余特征沿用：助手流内嵌到 `assistant/message` / `assistant/attempt`，系统提示词为 surface 节点 0（`system/message`）；本插件只消费实时事件流，从不读取会话日志文件。`engines.dsh` 为 `>=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`，profile 安装冒烟由 compat 工作流覆盖。 |
 | Node | `^24.22.3 \|\| >=26.13.1`，纯 ESM（`"type": "module"`） |
 | 后端 | OpenTelemetry OTLP/HTTP（traces + metrics，JSON 编码）与 Langfuse（LLM 可观测）——二选一或同时 |
 | 模型 | 与模型无关：它导出 session/event 流，自身不调用任何模型 |
 
-peer 依赖：`@deepseek-ai/cordis ^4.0.5-alpha.1`、`@deepseek-ai/schemastery ^3.18.5`，以及 `@deepseek-ai/dsh-llm`、`@deepseek-ai/dsh-session`、`@deepseek-ai/dsh-storage`、`@deepseek-ai/dsh-storage-domain`、`@deepseek-ai/dsh-storage-json`、`@deepseek-ai/dsh-typert-protocol`（`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.4.0-0 || >=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0 || >=0.3.0-0 <0.4.0-0`；devDependencies 钉 `0.3.0-rc.3`）。`zod` 是唯一的运行时依赖，用于离线缓冲的持久边界校验。
+peer 依赖：`@deepseek-ai/cordis ^4.0.5-alpha.1`、`@deepseek-ai/schemastery ^3.18.5`，以及 `@deepseek-ai/dsh-llm`、`@deepseek-ai/dsh-session`、`@deepseek-ai/dsh-storage`、`@deepseek-ai/dsh-storage-domain`、`@deepseek-ai/dsh-storage-json`、`@deepseek-ai/dsh-typert-protocol`（`>=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.4.0-0 || >=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0 || >=0.3.0-0 <0.4.0-0`；devDependencies 钉 `0.3.0-rc.4`）。`zod` 是唯一的运行时依赖，用于离线缓冲的持久边界校验。
 
 ## 生态与质量
 
@@ -328,7 +328,7 @@ peer 依赖：`@deepseek-ai/cordis ^4.0.5-alpha.1`、`@deepseek-ai/schemastery ^
 
 ```sh
 pnpm install               # node ^24.22.3 || >=26.13.1
-pnpm run typecheck         # tsc：src + tests，对照 0.3.0-rc.3 devDeps（无 tsconfig paths）
+pnpm run typecheck         # tsc：src + tests，对照 0.3.0-rc.4 devDeps（无 tsconfig paths）
 pnpm run typecheck:ci      # tsc：对照已发布线（无 paths）
 pnpm run check:ruler-live  # canary：必须编译失败，以证明尺子仍是活的（需 checkout 面）
 pnpm test                  # vitest：148 个测试、18 个套件（真实 Context/Session/storage 接缝）
