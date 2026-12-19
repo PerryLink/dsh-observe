@@ -38,6 +38,17 @@ export { REDACTED, sanitizeJson, sanitizeJsonText, sanitizeText, truncate } from
 /** Service Definition — the public wire contract: span/metric/export records and the remote ObserveStatus interface. */
 export type { SpanRecord, MetricRecord, ExportRecord, TokenCounts, SpanKind } from './model.ts'
 export type { ObserveStatus, ObserveSetEnabledResult } from './wire.ts'
+export {
+  OTEL_GENAI_SEMCONV_SNAPSHOT,
+  SUPPORTED_SEMCONV_SNAPSHOTS,
+  WAL_FILE_MODE,
+  isRestrictedWalMode,
+  resolveGenAiMessageCapture,
+  deduplicateRootSpanTokens,
+  classifySubprocessSpanStatus,
+  DualCapQueue,
+} from './semconv.ts'
+export type { GenAiSemConvSnapshot } from './semconv.ts'
 
 /**
  * Mount the exporter. The resolved config is validated first (fail loud);
