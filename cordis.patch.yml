@@ -11,7 +11,7 @@
 # `duplicate loader entry id: storage`. Bare profiles must compose the
 # storage stack themselves.
 - insert:
-    - id: dsh-observe
+    - id: perrylink-observe
       name: dsh-observe
       config:
         # Master switch. Off by default: nothing is captured or exported.
