@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Five-language README sync gate: the Chinese file is the source of truth.
-// Every translation must carry the same number of `## ` sections (section
+// Bilingual README sync gate: the Chinese file is the source of truth.
+// README-en.md must carry the same number of `## ` sections (section
 // headings are localized by design) and the same configuration-table keys, so
-// a section or config change cannot ship without its translations.
+// a section or config change cannot ship without its English counterpart.
 import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,9 +11,6 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const LANGUAGES = [
   ['README.md', 'zh'],
   ['README-en.md', 'en'],
-  ['README-es.md', 'es'],
-  ['README-pt.md', 'pt'],
-  ['README-hi.md', 'hi'],
 ]
 
 const sectionCountOf = (text) => text.split(/\r?\n/u)
@@ -24,7 +21,7 @@ const sectionCountOf = (text) => text.split(/\r?\n/u)
 // localized "Configuration" section (until the next `## ` heading).
 const configKeysOf = (text) => {
   const lines = text.split(/\r?\n/u)
-  const start = lines.findIndex(line => /^##\s+(Configuration|配置|Configuración|Configuração|कॉन्फ़िगरेशन)\s*$/u.test(line))
+  const start = lines.findIndex(line => /^##\s+(Configuration|配置)\s*$/u.test(line))
   if (start === -1) return []
   const end = lines.findIndex((line, index) => index > start && line.startsWith('## '))
   const section = lines.slice(start, end === -1 ? undefined : end)

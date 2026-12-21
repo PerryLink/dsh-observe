@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "可观测性",
-    "description": "把每次会话变成标准 OTLP trace 与 Langfuse 观测——发出去之前先脱敏，默认什么都不发。"
+    "description": "把每次会话变成标准 OTLP trace 与 Langfuse 观测——导出前自动脱敏，默认关闭按需启用。",
+    "detail": "README.md"
   }
 }

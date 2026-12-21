@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Observe",
-    "description": "Turn every session into standard OTLP traces and Langfuse observations—sanitized before anything leaves, exporting nothing by default."
+    "description": "Turn every session into standard OTLP traces and Langfuse observations—sanitized before export, opt-in by configuration.",
+    "detail": "README-en.md"
   }
 }
