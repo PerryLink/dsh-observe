@@ -11,6 +11,9 @@ const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const LANGUAGES = [
   ['README.md', 'zh'],
   ['README-en.md', 'en'],
+  ['README-es.md', 'es'],
+  ['README-pt.md', 'pt'],
+  ['README-hi.md', 'hi'],
 ]
 
 const sectionCountOf = (text) => text.split(/\r?\n/u)
@@ -21,7 +24,7 @@ const sectionCountOf = (text) => text.split(/\r?\n/u)
 // localized "Configuration" section (until the next `## ` heading).
 const configKeysOf = (text) => {
   const lines = text.split(/\r?\n/u)
-  const start = lines.findIndex(line => /^##\s+(Configuration|配置)\s*$/u.test(line))
+  const start = lines.findIndex(line => /^##\s+(?:Configuration|配置|Configuración|Configuração|कॉन्फ़िगरेशन)\s*$/u.test(line))
   if (start === -1) return []
   const end = lines.findIndex((line, index) => index > start && line.startsWith('## '))
   const section = lines.slice(start, end === -1 ? undefined : end)
@@ -49,7 +52,7 @@ const refText = readFileSync(refPath, 'utf8')
 const refSections = sectionCountOf(refText)
 const refKeys = configKeysOf(refText)
 
-for (const [file, label] of LANGUAGES.slice(1)) {
+for (const [file, label] of LANGUAGES) {
   const filePath = path.join(root, file)
   if (!existsSync(filePath)) {
     failures.push(`${file}: missing (${label})`)
