@@ -24,11 +24,11 @@ allowBuilds:
 # rather than trusting
 # `Tree.await()` to rethrow, keeping the invalid-config assertions loud.
 overrides:
-  '@deepseek-ai/cordis': 4.2.1
-  '@deepseek-ai/cordis-plugin-include': 1.2.0
-  '@deepseek-ai/cordis-plugin-loader': 1.2.0
-  '@deepseek-ai/cosmokit': 1.10.0
-  '@deepseek-ai/schemastery': 3.20.0
+  '@deepseek-ai/cordis': 4.2.2-alpha.3
+  '@deepseek-ai/cordis-plugin-include': 1.2.2-alpha.3
+  '@deepseek-ai/cordis-plugin-loader': 1.2.2-alpha.3
+  '@deepseek-ai/cosmokit': 1.10.2-alpha.3
+  '@deepseek-ai/schemastery': 3.20.2-alpha.3
 
 # The pinned host family is published inside the registry's minimum-release-age
 # window by design (every batch pins the newest published line); this
