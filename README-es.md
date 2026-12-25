@@ -10,7 +10,7 @@
 *Exportador de observabilidad OpenTelemetry (OTLP/HTTP) y Langfuse para DeepSeek Harness: spans de turno/paso/herramienta/LLM, métricas de tokens y costos, envío por lotes asíncrono, búfer sin conexión acotado y reintentos con retroceso exponencial.*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (verificado `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Plugin comunitario, sin afiliación con DeepSeek · [简体中文](README.md) | [English](README-en.md) | Español | [Português](README-pt.md) | [हिन्दी](README-hi.md)
+DSH `>=0.3.0-rc.4 <0.5.0-0` (verificado `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Plugin comunitario, sin afiliación con DeepSeek · [简体中文](README.md) | [English](README-en.md) | Español | [Português](README-pt.md) | [हिन्दी](README-hi.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -116,7 +116,7 @@ La tabla siguiente cubre los 10 ajustes más comunes. Consulta [docs/configurati
 
 ## Compatibilidad
 
-- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.4.0-0` (formato de sesión V4 con `role: 'tool'`).
+- **DeepSeek Harness**: `>=0.3.0-rc.4 <0.5.0-0` (formato de sesión V4 con `role: 'tool'`).
 - **Node.js**: `>=24.9.0 <25`.
 - **Cordis / Schemastery**: `@deepseek-ai/cordis ^4.0.5-alpha.1 || ^4.2.0-alpha.3`, `@deepseek-ai/schemastery ^3.18.5 || ^3.20.0-alpha.3`.
 - **JavaScript puro**: Cero complementos nativos; funciona en Linux, macOS y Windows.
