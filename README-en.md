@@ -63,6 +63,11 @@ dsh-observe:
 
 Restart the target profile and verify the component reports `Running` under **Plugins → Installed → Observe** in the DSH Web UI.
 
+> **First-5-Minute Verification**:
+> - **Default behavior**: Ships with `enabled: false` (zero network egress until you explicitly enable it and configure OTLP or Langfuse).
+> - **Quick check**: After setting `enabled: true` and restarting, send one test message in chat and verify a new `session` / `turn` trace appears in your OTLP collector or Langfuse dashboard.
+> - **Boundary**: Registers zero model tools, zero slash commands, and zero UI slots — it runs purely as a read-only background exporter.
+
 ## Core Capabilities
 
 - **Dual-Stack Standard Export**: Native OTLP/HTTP JSON (`/v1/traces` and `/v1/metrics`) and Langfuse Ingestion API support—run either or both with zero native binary dependencies.

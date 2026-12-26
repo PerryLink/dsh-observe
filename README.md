@@ -29,6 +29,8 @@ dsh plugin --profile <name> add dsh-observe
 
 ## 快速上手
 
+> **前 5 分钟无焦虑验活卡**：① 安装后**默认完全关闭（`enabled: false`）**，不会自动向任何外部地址发送数据；② 需在下方配置中显式设 `enabled: true` 并填写本地/云端 endpoint 后才生效；③ 重启后在 Web UI 的 **Plugins → Installed → Observe** 看到 `Running` 即就绪（开启 `remote.enabled: true` 可通过 `observe/status` 查看实时队列深度）。
+
 ### 1. 安装插件
 
 ```sh
