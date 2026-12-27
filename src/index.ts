@@ -180,17 +180,27 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
   // registered outside it would throw INACTIVE_EFFECT and take the remaining
   // registrations with it (A02).
   ctx.effect(() => {
+    const fiber = (ctx as { fiber?: { signal?: AbortSignal; task?: <T>(p: PromiseLike<T>) => PromiseLike<T> } }).fiber
+    const trackTask = <T>(p: PromiseLike<T>): void => {
+      if (typeof fiber?.task === 'function') fiber.task(p)
+    }
     const timers: ReturnType<typeof setInterval>[] = [
       setInterval(() => {
-        for (const pipeline of pipelines) void pipeline.tick()
+        if (fiber?.signal?.aborted) return
+        for (const pipeline of pipelines) trackTask(pipeline.tick())
       }, resolved.batch.flushIntervalMs),
       setInterval(() => {
-        for (const pipeline of pipelines) void pipeline.drainSpool()
+        if (fiber?.signal?.aborted) return
+        for (const pipeline of pipelines) trackTask(pipeline.drainSpool())
       }, resolved.batch.bufferRetryIntervalMs),
       ...(otlpSink === undefined
         ? []
-        : [setInterval(() => { void otlpSink.flushMetrics() }, resolved.batch.flushIntervalMs)]),
+        : [setInterval(() => {
+            if (fiber?.signal?.aborted) return
+            trackTask(otlpSink.flushMetrics())
+          }, resolved.batch.flushIntervalMs)]),
     ]
+    for (const timer of timers) timer.unref?.()
 
     // Consumer — consumes the harness session/event stream (and the optional
     // tokenMeter) and feeds the export pipeline.
