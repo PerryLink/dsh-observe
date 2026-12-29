@@ -107,7 +107,8 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
   let spool: SpoolSurface = new DroppingSpool()
   try {
     const opened = await ctx.storageDomain.open(observeDomainSpec)
-    if (ctx.fiber.uid === null) {
+    const fiber = ctx.fiber as { isLive?: boolean; uid?: number | null; signal?: AbortSignal }
+    if ((typeof fiber.isLive === 'boolean' ? !fiber.isLive : fiber.uid === null) || fiber.signal?.aborted) {
       await opened.close()
       return
     }
