@@ -17,6 +17,8 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { Domain } from '@deepseek-ai/dsh-storage-domain'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
+import { isFiberLive, registerSafeEffect, runManagedTask } from '@perrylink/dsh-core/runtime/lifecycle'
+import { LazyTelemetry } from '@perrylink/dsh-core/runtime/telemetry'
 import { Config, resolveConfig } from './config.ts'
 import type { ExportRecord, MetricRecord, SpanRecord } from './model.ts'
 import { observeDomainSpec, openSpool, DroppingSpool, type ObserveDomainSpec, type SpoolSurface } from './spool.ts'
@@ -58,11 +60,7 @@ export type { GenAiSemConvSnapshot } from './semconv.ts'
  * @returns resolution after the offline-buffer domain is open.
  */
 export async function apply(ctx: Context, config: Config = {}): Promise<void> {
-  const fiber = ctx.fiber as { isDisposed?: boolean; isLive?: boolean; uid?: number | null; signal?: AbortSignal } | undefined
-  const isFiberDead = (): boolean =>
-    fiber?.isDisposed === true ||
-    (typeof fiber?.isLive === 'boolean' ? !fiber.isLive : fiber?.uid === null) ||
-    fiber?.signal?.aborted === true
+  const isFiberDead = (): boolean => !isFiberLive(ctx)
   if (isFiberDead()) return
   const resolved = resolveConfig(config)
   const logger = ctx.logger('observe')
@@ -96,8 +94,10 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
     }
   }
 
+  const localTelemetry = new LazyTelemetry()
   const recordMetric = (metric: MetricRecord): void => {
     if (!isEnabled()) return
+    localTelemetry.inc(metric.name, typeof metric.value === 'number' ? metric.value : 1)
     otlpSink?.recordMetric(metric)
     publishInspector('observe.metric', metric)
   }
@@ -185,25 +185,21 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
   // inside the effect is what makes a mid-apply disposal safe: a listener
   // registered outside it would throw INACTIVE_EFFECT and take the remaining
   // registrations with it (A02).
-  ctx.effect(() => {
-    const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal; task?: <T>(p: PromiseLike<T>) => PromiseLike<T> } }).fiber
-    const trackTask = <T>(p: PromiseLike<T>): void => {
-      if (typeof fiber?.task === 'function') fiber.task(p)
-    }
+  registerSafeEffect(ctx, () => {
     const timers: ReturnType<typeof setInterval>[] = [
       setInterval(() => {
-        if (fiber?.isDisposed || fiber?.signal?.aborted) return
-        for (const pipeline of pipelines) trackTask(pipeline.tick())
+        if (!isFiberLive(ctx)) return
+        for (const pipeline of pipelines) void runManagedTask(ctx, () => pipeline.tick())
       }, resolved.batch.flushIntervalMs),
       setInterval(() => {
-        if (fiber?.isDisposed || fiber?.signal?.aborted) return
-        for (const pipeline of pipelines) trackTask(pipeline.drainSpool())
+        if (!isFiberLive(ctx)) return
+        for (const pipeline of pipelines) void runManagedTask(ctx, () => pipeline.drainSpool())
       }, resolved.batch.bufferRetryIntervalMs),
       ...(otlpSink === undefined
         ? []
         : [setInterval(() => {
-            if (fiber?.isDisposed || fiber?.signal?.aborted) return
-            trackTask(otlpSink.flushMetrics())
+            if (!isFiberLive(ctx)) return
+            void runManagedTask(ctx, () => otlpSink.flushMetrics())
           }, resolved.batch.flushIntervalMs)]),
     ]
     for (const timer of timers) timer.unref?.()
@@ -211,7 +207,7 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
     // Consumer — consumes the harness session/event stream (and the optional
     // tokenMeter) and feeds the export pipeline.
     const offEvent = ctx.on('session/event', (session: Session, event: SessionEvent) => {
-      if (fiber?.isDisposed || fiber?.signal?.aborted) return
+      if (!isFiberLive(ctx)) return
       try {
         collector.handleEvent(session, event)
       } catch (error) {
@@ -222,12 +218,12 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
     // Best-effort kick: the session-flush durability checkpoint must not wait
     // on a remote observability backend, so exports run in the background.
     const offFlush = ctx.on('session/flush', () => {
-      if (fiber?.isDisposed || fiber?.signal?.aborted) return
+      if (!isFiberLive(ctx)) return
       for (const pipeline of pipelines) pipeline.kick()
     })
 
     const offDisposed = ctx.on('session/disposed', (session: Session) => {
-      if (fiber?.isDisposed || fiber?.signal?.aborted) return
+      if (!isFiberLive(ctx)) return
       try {
         collector.handleSessionDisposed(session)
       } catch (error) {
@@ -244,7 +240,7 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
       await Promise.all(pipelines.map(pipeline => pipeline.dispose()))
       await domain?.close()
     }
-  })
+  }, 'dsh-observe: export runtime')
 
   if (resolved.remote) {
     // Service Provider — registers the optional Typert remote service (observe/status, observe/setEnabled) via ctx.plugin.
