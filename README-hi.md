@@ -10,7 +10,7 @@
 *DeepSeek Harness के लिए OpenTelemetry (OTLP/HTTP) और Langfuse अवलोकन निर्यातक: टर्न/स्टेप/टूल/LLM स्पैन, टोकन और लागत मीट्रिक, असिंक बैचिंग, सीमित ऑफ़लाइन बफ़रिंग और बैकऑफ़ के साथ पुन: प्रयास।*
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` (सत्यापित `v0.4.0-rc.1`) · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · कम्युनिटी प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | [Português](README-pt.md) | हिन्दी
+DSH `>=0.4.0-rc.1 <0.5.0-0` (सत्यापित `v0.4.0-rc.1`) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · कम्युनिटी प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | [Português](README-pt.md) | हिन्दी
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -25,7 +25,7 @@ dsh plugin --profile <name> add dsh-observe
 
 ## अवलोकन
 
-`dsh-observe` एक बैकग्राउंड सेवा प्लगइन है (यह शून्य मॉडल टूल, शून्य स्लैश कमांड और शून्य UI स्लॉट पंजीकृत करता है)। यह रीड-ओनली रूप से DeepSeek Harness के `session/event`, `session/flush`, और `session/disposed` जीवनचक्र इवेंट की सदस्यता लेता है और मानक OpenTelemetry ट्रेस/मीट्रिक तथा Langfuse अवलोकन निर्यात करता है। निर्यात डिफ़ॉल्ट रूप से बंद (`enabled: false`) है, इसलिए जब तक आप स्पष्ट रूप से ऑप्ट-इन करके बैकएंड कॉन्फ़िगर न करें, होस्ट से कुछ बाहर नहीं जाता।
+`dsh-observe` एक बैकग्राउंड सेवा प्लगइन है (यह शून्य मॉडल टूल, शून्य स्लैश कमांड और शून्य UI स्लॉट पंजीकृत करता है)। यह रीड-ओनली रूप से DeepSeek Harness के `session/event`, `session/flush`, और `session/disposed` जीवनचक्र इवेंट की सदस्यता लेता है और मानक OpenTelemetry ट्रेस/मीट्रिक तथा Langfuse अवलोकन निर्यात करता है; `0.3.0` से यह सैनिटाइज़्ड Harbor (`harbor.eval.v1`) और SkillsBench (`skillsbench.v1`) मूल्यांकन JSON/JSONL रिकॉर्ड (`src/eval-export.ts`) भी निर्यात करता है। निर्यात डिफ़ॉल्ट रूप से बंद (`enabled: false`) है, इसलिए जब तक आप स्पष्ट रूप से ऑप्ट-इन करके बैकएंड कॉन्फ़िगर न करें, होस्ट से कुछ बाहर नहीं जाता।
 
 ## त्वरित शुरुआत
 

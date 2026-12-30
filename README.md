@@ -25,7 +25,7 @@ dsh plugin --profile <name> add dsh-observe
 
 ## 简介
 
-`dsh-observe` 是面向 DeepSeek Harness 的纯后台服务型可观测性导出插件（不注册模型工具、不占用斜杠命令、不插入前端插槽）。它只读订阅 `session/event`、`session/flush` 与 `session/disposed` 生命周期事件，将每次 Agent 会话转译为标准 OpenTelemetry traces/metrics 与 Langfuse observations。插件默认关闭（`enabled: false`），只有在显式启用并配置后端目标后才会发起外发请求。
+`dsh-observe` 是面向 DeepSeek Harness 的纯后台服务型可观测性导出插件（不注册模型工具、不占用斜杠命令、不插入前端插槽）。它只读订阅 `session/event`、`session/flush` 与 `session/disposed` 生命周期事件，将每次 Agent 会话转译为标准 OpenTelemetry traces/metrics 与 Langfuse observations；自 `0.3.0` 起新增脱敏 Harbor（`harbor.eval.v1`）与 SkillsBench（`skillsbench.v1`）JSON/JSONL 评测轨迹导出器（`src/eval-export.ts`）。插件默认关闭（`enabled: false`），只有在显式启用并配置后端目标后才会发起外发请求。
 
 ## 快速上手
 

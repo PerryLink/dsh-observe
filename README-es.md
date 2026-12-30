@@ -10,7 +10,7 @@
 *Exportador de observabilidad OpenTelemetry (OTLP/HTTP) y Langfuse para DeepSeek Harness: spans de turno/paso/herramienta/LLM, métricas de tokens y costos, envío por lotes asíncrono, búfer sin conexión acotado y reintentos con retroceso exponencial.*
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` (verificado `v0.4.0-rc.1`) · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Plugin comunitario, sin afiliación con DeepSeek · [简体中文](README.md) | [English](README-en.md) | Español | [Português](README-pt.md) | [हिन्दी](README-hi.md)
+DSH `>=0.4.0-rc.1 <0.5.0-0` (verificado `v0.4.0-rc.1`) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Plugin comunitario, sin afiliación con DeepSeek · [简体中文](README.md) | [English](README-en.md) | Español | [Português](README-pt.md) | [हिन्दी](README-hi.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -25,7 +25,7 @@ dsh plugin --profile <name> add dsh-observe
 
 ## Descripción general
 
-`dsh-observe` es un plugin de servicio en segundo plano (no registra herramientas de modelo, comandos slash ni slots de UI). Se suscribe en modo de solo lectura a los eventos de ciclo de vida `session/event`, `session/flush` y `session/disposed` de DeepSeek Harness y exporta trazas/métricas estándar OpenTelemetry y observaciones de Langfuse. La exportación está desactivada por defecto (`enabled: false`), por lo que nada sale del host hasta que la habilites explícitamente y configures un backend.
+`dsh-observe` es un plugin de servicio en segundo plano (no registra herramientas de modelo, comandos slash ni slots de UI). Se suscribe en modo de solo lectura a los eventos de ciclo de vida `session/event`, `session/flush` y `session/disposed` de DeepSeek Harness y exporta trazas/métricas estándar OpenTelemetry y observaciones de Langfuse; desde `0.3.0`, también exporta registros saneados de evaluación Harbor (`harbor.eval.v1`) y SkillsBench (`skillsbench.v1`) en JSON/JSONL (`src/eval-export.ts`). La exportación está desactivada por defecto (`enabled: false`), por lo que nada sale del host hasta que la habilites explícitamente y configures un backend.
 
 ## Inicio rápido
 

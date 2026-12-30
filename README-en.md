@@ -10,7 +10,7 @@
 *OpenTelemetry (OTLP/HTTP) and Langfuse observability exporter for DeepSeek Harness: turn/step/tool/LLM spans, token and cost metrics, async batching, bounded offline buffering, and retry with backoff.*
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` (verified `v0.4.0-rc.1`) · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek · [简体中文](README.md) | English
+DSH `>=0.4.0-rc.1 <0.5.0-0` (verified `v0.4.0-rc.1`) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek · [简体中文](README.md) | English
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -25,7 +25,7 @@ dsh plugin --profile <name> add dsh-observe
 
 ## Overview
 
-`dsh-observe` is a background service plugin (it registers zero model tools, zero slash commands, and zero UI slots). It subscribes read-only to DeepSeek Harness `session/event`, `session/flush`, and `session/disposed` lifecycle events and exports standard OpenTelemetry traces/metrics and Langfuse observations. Exporting is disabled by default (`enabled: false`), so nothing leaves the host until you explicitly opt in and configure a backend.
+`dsh-observe` is a background service plugin (it registers zero model tools, zero slash commands, and zero UI slots). It subscribes read-only to DeepSeek Harness `session/event`, `session/flush`, and `session/disposed` lifecycle events and exports standard OpenTelemetry traces/metrics and Langfuse observations; since `0.3.0`, it also exports sanitized Harbor (`harbor.eval.v1`) and SkillsBench (`skillsbench.v1`) evaluation JSON/JSONL records (`src/eval-export.ts`). Exporting is disabled by default (`enabled: false`), so nothing leaves the host until you explicitly opt in and configure a backend.
 
 ## Quick Start
 

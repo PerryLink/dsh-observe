@@ -51,6 +51,15 @@ export {
   DualCapQueue,
 } from './semconv.ts'
 export type { GenAiSemConvSnapshot } from './semconv.ts'
+export {
+  exportHarborRecords,
+  exportSkillsBenchRecords,
+  toJsonl,
+  type EvalExportOptions,
+  type HarborEvalRecord,
+  type HarborEventSummary,
+  type SkillsBenchRecord,
+} from './eval-export.ts'
 
 /**
  * Mount the exporter. The resolved config is validated first (fail loud);

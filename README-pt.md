@@ -10,7 +10,7 @@
 *Exportador de observabilidade OpenTelemetry (OTLP/HTTP) e Langfuse para o DeepSeek Harness: spans de turno/etapa/ferramenta/LLM, métricas de tokens e custo, envio em lote assíncrono, buffer offline limitado e retry com backoff.*
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0` (verificado `v0.4.0-rc.1`) · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | Português | [हिन्दी](README-hi.md)
+DSH `>=0.4.0-rc.1 <0.5.0-0` (verificado `v0.4.0-rc.1`) · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README-en.md) | [Español](README-es.md) | Português | [हिन्दी](README-hi.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -25,7 +25,7 @@ dsh plugin --profile <name> add dsh-observe
 
 ## Visão geral
 
-`dsh-observe` é um plugin de serviço em segundo plano (não registra ferramentas de modelo, comandos slash nem slots de UI). Ele assina em modo somente leitura os eventos de ciclo de vida `session/event`, `session/flush` e `session/disposed` do DeepSeek Harness e exporta traces/métricas OpenTelemetry padrão e observações Langfuse. A exportação vem desativada por padrão (`enabled: false`), portanto nada sai do host até que você habilite explicitamente e configure um backend.
+`dsh-observe` é um plugin de serviço em segundo plano (não registra ferramentas de modelo, comandos slash nem slots de UI). Ele assina em modo somente leitura os eventos de ciclo de vida `session/event`, `session/flush` e `session/disposed` do DeepSeek Harness e exporta traces/métricas OpenTelemetry padrão e observações Langfuse; desde `0.3.0`, também exporta registros sanitizados de avaliação Harbor (`harbor.eval.v1`) e SkillsBench (`skillsbench.v1`) em JSON/JSONL (`src/eval-export.ts`). A exportação vem desativada por padrão (`enabled: false`), portanto nada sai do host até que você habilite explicitamente e configure um backend.
 
 ## Início rápido
 

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+- Feature: add sanitized Harbor (`harbor.eval.v1`) and SkillsBench (`skillsbench.v1`) evaluation/trajectory JSON/JSONL exporters (`src/eval-export.ts`).
+
 ## [0.2.46] - 2026-12-27
 
 - Compatibility: support DeepSeek Harness `0.4.0-rc.1` and Node `>=24.9.0 <25 || >=26.13.1`.
