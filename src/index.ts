@@ -58,6 +58,12 @@ export type { GenAiSemConvSnapshot } from './semconv.ts'
  * @returns resolution after the offline-buffer domain is open.
  */
 export async function apply(ctx: Context, config: Config = {}): Promise<void> {
+  const fiber = ctx.fiber as { isDisposed?: boolean; isLive?: boolean; uid?: number | null; signal?: AbortSignal } | undefined
+  const isFiberDead = (): boolean =>
+    fiber?.isDisposed === true ||
+    (typeof fiber?.isLive === 'boolean' ? !fiber.isLive : fiber?.uid === null) ||
+    fiber?.signal?.aborted === true
+  if (isFiberDead()) return
   const resolved = resolveConfig(config)
   const logger = ctx.logger('observe')
   if (!resolved.enabled) {
@@ -107,8 +113,7 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
   let spool: SpoolSurface = new DroppingSpool()
   try {
     const opened = await ctx.storageDomain.open(observeDomainSpec)
-    const fiber = ctx.fiber as { isLive?: boolean; uid?: number | null; signal?: AbortSignal }
-    if ((typeof fiber.isLive === 'boolean' ? !fiber.isLive : fiber.uid === null) || fiber.signal?.aborted) {
+    if (isFiberDead()) {
       await opened.close()
       return
     }
@@ -181,23 +186,23 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
   // registered outside it would throw INACTIVE_EFFECT and take the remaining
   // registrations with it (A02).
   ctx.effect(() => {
-    const fiber = (ctx as { fiber?: { signal?: AbortSignal; task?: <T>(p: PromiseLike<T>) => PromiseLike<T> } }).fiber
+    const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal; task?: <T>(p: PromiseLike<T>) => PromiseLike<T> } }).fiber
     const trackTask = <T>(p: PromiseLike<T>): void => {
       if (typeof fiber?.task === 'function') fiber.task(p)
     }
     const timers: ReturnType<typeof setInterval>[] = [
       setInterval(() => {
-        if (fiber?.signal?.aborted) return
+        if (fiber?.isDisposed || fiber?.signal?.aborted) return
         for (const pipeline of pipelines) trackTask(pipeline.tick())
       }, resolved.batch.flushIntervalMs),
       setInterval(() => {
-        if (fiber?.signal?.aborted) return
+        if (fiber?.isDisposed || fiber?.signal?.aborted) return
         for (const pipeline of pipelines) trackTask(pipeline.drainSpool())
       }, resolved.batch.bufferRetryIntervalMs),
       ...(otlpSink === undefined
         ? []
         : [setInterval(() => {
-            if (fiber?.signal?.aborted) return
+            if (fiber?.isDisposed || fiber?.signal?.aborted) return
             trackTask(otlpSink.flushMetrics())
           }, resolved.batch.flushIntervalMs)]),
     ]
@@ -206,6 +211,7 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
     // Consumer — consumes the harness session/event stream (and the optional
     // tokenMeter) and feeds the export pipeline.
     const offEvent = ctx.on('session/event', (session: Session, event: SessionEvent) => {
+      if (fiber?.isDisposed || fiber?.signal?.aborted) return
       try {
         collector.handleEvent(session, event)
       } catch (error) {
@@ -216,10 +222,12 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
     // Best-effort kick: the session-flush durability checkpoint must not wait
     // on a remote observability backend, so exports run in the background.
     const offFlush = ctx.on('session/flush', () => {
+      if (fiber?.isDisposed || fiber?.signal?.aborted) return
       for (const pipeline of pipelines) pipeline.kick()
     })
 
     const offDisposed = ctx.on('session/disposed', (session: Session) => {
+      if (fiber?.isDisposed || fiber?.signal?.aborted) return
       try {
         collector.handleSessionDisposed(session)
       } catch (error) {

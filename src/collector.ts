@@ -45,6 +45,7 @@ interface ToolSpanState {
   arguments: string
   startUnixNano: number
   attempt: number
+  ptc?: { rootCallId?: string; parentCallId?: string }
 }
 
 /** One open step. */
@@ -245,10 +246,11 @@ export class Collector {
         this.turnEnd(session, state, event)
         break
       default:
-        // Unknown or plugin-owned session events. The published 0.1.2-rc.1
-        // line still streams `assistant/chunk`, which host commit f99b06eaed
-        // removed from SessionEventMap, so read it structurally when present.
-        this.legacyChunk(state, event)
+        // Unknown, PTC sub-dispatch, or plugin-owned session events. Read
+        // structurally so one source compiles across 0.4.0-rc.x and 0.4.1-alpha.1.
+        if (!this.ptcDispatchEvent(session, state, event)) {
+          this.legacyChunk(state, event)
+        }
         break
     }
   }
@@ -478,6 +480,120 @@ export class Collector {
     })
   }
 
+  /**
+   * Fold PTC sub-tool dispatch events (`tool/ptc-dispatch-start`,
+   * `tool/ptc-dispatch`, and legacy `tool/code-dispatch*`) emitted inside
+   * `run_code` under DSH 0.4.1-alpha.1 default Agent Mode (`ptc`).
+   */
+  private ptcDispatchEvent(session: Session, state: SessionState, event: SessionEvent): boolean {
+    const raw = event as unknown as {
+      type: string
+      time: number
+      data?: {
+        turn?: number
+        step?: number
+        subCallId?: string
+        callId?: string
+        rootCallId?: string
+        parentCallId?: string
+        name?: string
+        arguments?: unknown
+        result?: unknown
+        output?: unknown
+        error?: { name?: string; code?: string; message?: string }
+        isError?: boolean
+      }
+    }
+    const type = raw.type
+    const isStart = type === 'tool/ptc-dispatch-start' || type === 'tool/code-dispatch-start'
+    const isSettled = type === 'tool/ptc-dispatch' || type === 'tool/code-dispatch'
+    if (!isStart && !isSettled) return false
+    if (!this.config.capture.tools) return true
+    const data = raw.data
+    if (data === undefined) return true
+    const callId = typeof data.subCallId === 'string' && data.subCallId !== ''
+      ? data.subCallId
+      : typeof data.callId === 'string' && data.callId !== ''
+        ? data.callId
+        : undefined
+    if (callId === undefined) return true
+    const argsText = typeof data.arguments === 'string'
+      ? data.arguments
+      : data.arguments === undefined
+        ? ''
+        : JSON.stringify(data.arguments)
+    const turn = typeof data.turn === 'number' ? data.turn : (state.step?.turn ?? state.turn?.turn ?? 0)
+    const stepNum = typeof data.step === 'number' ? data.step : (state.step?.step ?? 0)
+    const ptc = {
+      ...(typeof data.rootCallId === 'string' && data.rootCallId !== '' ? { rootCallId: data.rootCallId } : {}),
+      ...(typeof data.parentCallId === 'string' && data.parentCallId !== '' ? { parentCallId: data.parentCallId } : {}),
+    }
+
+    if (isStart) {
+      const name = typeof data.name === 'string' && data.name !== '' ? data.name : 'ptc_tool'
+      const key = `${name}\u0000${argsText}`
+      const attempt = state.step !== undefined ? (state.step.toolCounts.get(key) ?? 0) + 1 : 1
+      state.step?.toolCounts.set(key, attempt)
+      state.tools.set(callId, {
+        turn,
+        step: stepNum,
+        name,
+        arguments: argsText,
+        startUnixNano: raw.time * NANO,
+        attempt,
+        ptc,
+      })
+      return true
+    }
+
+    const open = state.tools.get(callId)
+    if (open !== undefined) state.tools.delete(callId)
+    const name = open?.name ?? (typeof data.name === 'string' && data.name !== '' ? data.name : 'ptc_tool')
+    const attempt = open?.attempt ?? 1
+    const status = data.error !== undefined || data.isError === true ? 'error' : 'ok'
+    const attributes = this.baseAttributes(session, open?.turn ?? turn, open?.step ?? stepNum)
+    attributes['tool.status'] = status
+    attributes['tool.attempt'] = attempt
+    attributes['tool.retries'] = attempt - 1
+    attributes['tool.ptc'] = true
+    const rootCallId = open?.ptc?.rootCallId ?? ptc.rootCallId
+    const parentCallId = open?.ptc?.parentCallId ?? ptc.parentCallId
+    if (rootCallId !== undefined) attributes['tool.ptc.root_call_id'] = this.attr(rootCallId)
+    if (parentCallId !== undefined) attributes['tool.ptc.parent_call_id'] = this.attr(parentCallId)
+    if (data.error !== undefined) {
+      if (typeof data.error.name === 'string') attributes['tool.error.name'] = this.attr(data.error.name)
+      if (typeof data.error.code === 'string') attributes['tool.error.code'] = this.attr(data.error.code)
+    }
+    const input = sanitizeJsonText(open?.arguments ?? argsText, this.config.sanitize.truncateToolInputChars, this.config.sanitize)
+    const rawOut = data.output ?? data.result
+    const outText = typeof rawOut === 'string' ? rawOut : rawOut === undefined ? '' : JSON.stringify(rawOut)
+    const output = sanitizeText(outText, this.config.sanitize.truncateToolOutputChars, this.config.sanitize)
+    this.onSpan({
+      kind: 'tool',
+      sessionId: session.id,
+      turn: open?.turn ?? turn,
+      step: open?.step ?? stepNum,
+      callId,
+      startUnixNano: open?.startUnixNano ?? raw.time * NANO,
+      endUnixNano: raw.time * NANO,
+      attributes,
+      status,
+      tool: {
+        name,
+        status,
+        ...(data.error === undefined ? {} : {
+          ...(typeof data.error.name === 'string' ? { errorName: this.attr(data.error.name) } : {}),
+          ...(typeof data.error.code === 'string' ? { errorCode: this.attr(data.error.code) } : {}),
+        }),
+        input,
+        output,
+        attempt,
+        retries: attempt - 1,
+      },
+    })
+    return true
+  }
+
   private stepEnd(session: Session, state: SessionState, event: SessionEvent<'step/end'>): void {
     const step = state.step
     if (step === undefined || step.turn !== event.data.turn || step.step !== event.data.step) return
@@ -542,6 +658,11 @@ export class Collector {
       attributes['tool.retries'] = open.attempt - 1
       attributes['tool.error.code'] = 'ABORTED'
       attributes['observe.incomplete'] = true
+      if (open.ptc !== undefined) {
+        attributes['tool.ptc'] = true
+        if (open.ptc.rootCallId !== undefined) attributes['tool.ptc.root_call_id'] = this.attr(open.ptc.rootCallId)
+        if (open.ptc.parentCallId !== undefined) attributes['tool.ptc.parent_call_id'] = this.attr(open.ptc.parentCallId)
+      }
       this.onSpan({
         kind: 'tool',
         sessionId: session.id,

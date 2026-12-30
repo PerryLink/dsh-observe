@@ -10,7 +10,7 @@
 *OpenTelemetry (OTLP/HTTP) and Langfuse observability exporter for DeepSeek Harness: turn/step/tool/LLM spans, token and cost metrics, pre-export sanitization, async batching, bounded offline buffering, and retry with backoff.*
 
 <!-- automd:compat -->
-DSH `>=0.4.0-rc.1 <0.5.0-0`（已验证 `v0.4.0-rc.1`） · Node `>=24.9.0 <25 || >=26.13.1` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
+DSH `>=0.4.0-rc.1 <0.5.0-0`（已对齐 `0.4.1-alpha.1` 与 PTC 默认模式会话事件采集）· Node `^24.22.3 || >=26.13.1` · Apache-2.0 · 最近核验 `dsh-v0.4.1-alpha.1`（2026-12-29）· 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README-en.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -124,7 +124,7 @@ dsh-observe:
 ## 兼容性
 
 - **DeepSeek Harness**：`>=0.4.0-rc.1 <0.5.0-0`（适配 V4 会话格式与 `role: 'tool'` 消息结构）。
-- **Node.js**：`>=24.9.0 <25 || >=26.13.1`。
+- **Node.js**：`^24.22.3 || >=26.13.1`。
 - **Cordis / Schemastery**：`@deepseek-ai/cordis ^4.0.5-alpha.1 || ^4.2.0-alpha.3`、`@deepseek-ai/schemastery ^3.18.5 || ^3.20.0-alpha.3`。
 - **纯 JavaScript 实现**：无原生编译模块，支持 Linux、macOS 与 Windows。
 
