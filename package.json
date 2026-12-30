@@ -167,7 +167,8 @@
     "vitest": "^3.2.0",
     "tsdown": "^0.23.1",
     "typescript": "^5.9.0",
-    "@deepseek-ai/dsh-package-manifest": "0.4.0-alpha.1"
+    "@deepseek-ai/dsh-package-manifest": "0.4.0-alpha.1",
+    "@perrylink/dsh-core": "^0.1.0"
   },
   "scripts": {
     "coverage": "vitest run --coverage",
