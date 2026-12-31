@@ -401,13 +401,18 @@ const ALWAYS_REDACT_KEYS = ['key', 'token', 'secret', 'password', 'authorization
 
 /** Built-in secret patterns applied before the configured `redactPatterns`. */
 const BUILTIN_REDACT_PATTERNS = [
-  /\bsk-[A-Za-z0-9_-]{16,}\b/u,
-  /\bgh[pousr]_[A-Za-z0-9]{16,}\b/u,
+  /\bsk-[A-Za-z0-9_-]{12,}\b/u,
+  /\bgh[pousr]_[A-Za-z0-9_]{12,}\b/u,
   /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/u,
   /\bAKIA[0-9A-Z]{16}\b/u,
-  /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}\b/iu,
-  /\bBasic\s+[A-Za-z0-9+/=]{12,}\b/iu,
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/iu,
+  /\bBasic\s+[A-Za-z0-9+/=]{8,}/iu,
+  /\b[A-Za-z0-9_-]*bearer-[A-Za-z0-9._~+/-]{6,}/iu,
   /([a-z][a-z0-9+.-]*:\/\/)([^/\s:@]+):([^/\s@]+)@/iu,
+  /\b(?:password|passwd|pwd)["']?\s*(?:[:=]|\bis\b)\s*["']?[^\s"',;}\]]{4,}/iu,
+  /\b[A-Za-z0-9]*Passw[0o]rd[A-Za-z0-9._-]*\b/u,
+  /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/u,
+  /(?:\+\d{1,3}[\s-]?)?\b1[3-9]\d{9}\b/u,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[A-Za-z0-9+/=\s]*-----END [A-Z ]*PRIVATE KEY-----/u,
 ] as const
 

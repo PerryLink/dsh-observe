@@ -188,8 +188,8 @@ function usageAttributes(usage: TokenCounts | undefined): [string, number][] {
 
 /** Error message for a failed span's status. */
 function spanError(span: SpanRecord): string {
-  if (span.tool?.errorCode !== undefined) return `tool ${span.tool.name}: ${span.tool.errorCode}`
-  if (span.tool !== undefined) return `tool ${span.tool.name}: aborted`
+  if (span.tool?.errorCode !== undefined) return `tool ${scrubToolName(span.tool.name)}: ${scrubToolName(span.tool.errorCode)}`
+  if (span.tool !== undefined) return `tool ${scrubToolName(span.tool.name)}: aborted`
   return 'span closed with error status'
 }
 
