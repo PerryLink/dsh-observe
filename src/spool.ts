@@ -74,6 +74,7 @@ export interface SpoolSurface {
 export class Spool implements SpoolSurface {
   private nextSeq = 0
   private bufferedRecords = 0
+  private writeChain: Promise<void> = Promise.resolve()
 
   /**
    * @param table - the domain `spool` table handle.
@@ -113,24 +114,28 @@ export class Spool implements SpoolSurface {
    */
   async push(backend: BackendName, records: ExportRecord[]): Promise<void> {
     if (records.length === 0) return
-    let kept = records
-    let dropped = 0
-    if (kept.length > this.maxBufferRecords) {
-      dropped += kept.length - this.maxBufferRecords
-      kept = kept.slice(kept.length - this.maxBufferRecords)
-    }
-    while (this.bufferedRecords + kept.length > this.maxBufferRecords) {
-      const oldest = this.ordered()[0]
-      if (oldest === undefined) break
-      await this.table.delete(oldest[0])
-      this.bufferedRecords -= oldest[1].records.length
-      dropped += oldest[1].records.length
-    }
-    const key = batchKey(backend, this.nextSeq)
-    this.nextSeq += 1
-    await this.table.put(key, { createdAt: Date.now(), records: kept })
-    this.bufferedRecords += kept.length
-    if (dropped > 0) this.onDropped(dropped)
+    const task = this.writeChain.catch(() => undefined).then(async () => {
+      let kept = records
+      let dropped = 0
+      if (kept.length > this.maxBufferRecords) {
+        dropped += kept.length - this.maxBufferRecords
+        kept = kept.slice(kept.length - this.maxBufferRecords)
+      }
+      while (this.bufferedRecords + kept.length > this.maxBufferRecords) {
+        const oldest = this.ordered()[0]
+        if (oldest === undefined) break
+        await this.table.delete(oldest[0])
+        this.bufferedRecords = Math.max(0, this.bufferedRecords - oldest[1].records.length)
+        dropped += oldest[1].records.length
+      }
+      const key = batchKey(backend, this.nextSeq)
+      this.nextSeq += 1
+      await this.table.put(key, { createdAt: Date.now(), records: kept })
+      this.bufferedRecords += kept.length
+      if (dropped > 0) this.onDropped(dropped)
+    })
+    this.writeChain = task
+    await task
   }
 
   /**
@@ -166,14 +171,14 @@ export class Spool implements SpoolSurface {
    * @returns resolution after every delete.
    */
   async remove(batches: readonly SpoolBatch[]): Promise<void> {
-    await Promise.all(batches.map(batch => this.table.delete(batch.key)))
-    // Recompute from the table: a stored batch may contain records that
-    // failed isExportRecord and were stripped from batch.records by peek(),
-    // so subtracting the valid count would leave bufferedRecords permanently
-    // overestimated and later pushes would evict live batches.
-    let total = 0
-    for (const [, value] of this.table.entries()) total += value.records.length
-    this.bufferedRecords = total
+    const task = this.writeChain.catch(() => undefined).then(async () => {
+      await Promise.all(batches.map(batch => this.table.delete(batch.key)))
+      let total = 0
+      for (const [, value] of this.table.entries()) total += value.records.length
+      this.bufferedRecords = total
+    })
+    this.writeChain = task
+    await task
   }
 
   /**

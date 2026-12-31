@@ -62,12 +62,29 @@ const SPAN_KIND_INTERNAL = 1
 /** OTel span kind: CLIENT (the GenAI semantic convention kind for LLM requests). */
 const SPAN_KIND_CLIENT = 3
 
+const TOOL_NAME_REDACT_PATTERNS: readonly RegExp[] = [
+  /\bsk-[A-Za-z0-9_-]{12,}/gu,
+  /\bgh[pousr]_[A-Za-z0-9]{12,}/gu,
+  /\bxox[baprs]-[A-Za-z0-9-]{10,}/gu,
+  /\bAKIA[0-9A-Z]{16}\b/gu,
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/giu,
+  /\bBasic\s+[A-Za-z0-9+/=]{12,}/giu,
+]
+
+function scrubToolName(name: string | undefined): string {
+  let out = name ?? 'unknown'
+  for (const pattern of TOOL_NAME_REDACT_PATTERNS) {
+    out = out.replace(pattern, '[REDACTED]')
+  }
+  return out
+}
+
 /** Name of one span record, shared by both backends. */
 function spanName(span: SpanRecord): string {
   switch (span.kind) {
     case 'turn': return `turn ${span.turn}`
     case 'step': return `step ${span.turn}.${String(span.step)}`
-    case 'tool': return `tool ${span.tool?.name ?? 'unknown'}`
+    case 'tool': return `tool ${scrubToolName(span.tool?.name)}`
     case 'llm': return 'gen_ai.client.request'
   }
 }
@@ -82,9 +99,10 @@ function spanIdOf(span: SpanRecord): string {
   }
 }
 
-/** Parent OTel span id of one span record (step/tool/llm parent under their step span). */
+/** Parent OTel span id of one span record (step parents under turn; tool/llm parent under step). */
 function parentSpanIdOf(span: SpanRecord): string | undefined {
   if (span.kind === 'turn') return undefined
+  if (span.kind === 'step') return otelSpanId(span.sessionId, span.turn, 'turn')
   return otelSpanId(span.sessionId, span.turn, span.step ?? -1, 'step')
 }
 
@@ -97,7 +115,7 @@ function isoTimestamp(unixNano: number): string {
 function otlpSpan(span: SpanRecord): Record<string, unknown> {
   const attributes = Object.entries(span.attributes).map(([key, value]) => otlpAttribute(key, value))
   if (span.tool !== undefined) {
-    attributes.push(otlpAttribute('tool.name', span.tool.name))
+    attributes.push(otlpAttribute('tool.name', scrubToolName(span.tool.name)))
     attributes.push(otlpAttribute('tool.status', span.tool.status))
     attributes.push(otlpAttribute('tool.attempt', span.tool.attempt))
     attributes.push(otlpAttribute('tool.retries', span.tool.retries))
@@ -424,6 +442,9 @@ export class LangfuseSink implements SpanSink {
     const id = span.kind === 'step'
       ? langfuseId('step', span.sessionId, span.turn, span.step ?? -1)
       : langfuseId('tool', span.sessionId, span.turn, span.step ?? -1, span.callId ?? span.tool?.name ?? 'tool')
+    const parentObservationId = span.kind === 'step'
+      ? undefined
+      : langfuseId('step', span.sessionId, span.turn, span.step ?? -1)
     return {
       id: langfuseId('span-event', id),
       timestamp: isoTimestamp(span.startUnixNano),
@@ -431,6 +452,7 @@ export class LangfuseSink implements SpanSink {
       body: {
         id,
         traceId,
+        ...(parentObservationId === undefined ? {} : { parentObservationId }),
         name: spanName(span),
         startTime: isoTimestamp(span.startUnixNano),
         endTime: isoTimestamp(span.endUnixNano),
@@ -445,6 +467,7 @@ export class LangfuseSink implements SpanSink {
   /** The `generation-create` event for one LLM span. */
   private generationEvent(traceId: string, span: SpanRecord): LangfuseEvent {
     const id = langfuseId('generation', span.sessionId, span.turn, span.step ?? -1)
+    const parentObservationId = langfuseId('step', span.sessionId, span.turn, span.step ?? -1)
     const usage = span.llm?.usage
     return {
       id: langfuseId('generation-event', id),
@@ -453,6 +476,7 @@ export class LangfuseSink implements SpanSink {
       body: {
         id,
         traceId,
+        parentObservationId,
         name: 'llm.request',
         startTime: isoTimestamp(span.startUnixNano),
         endTime: isoTimestamp(span.endUnixNano),

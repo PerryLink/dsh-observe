@@ -401,11 +401,13 @@ const ALWAYS_REDACT_KEYS = ['key', 'token', 'secret', 'password', 'authorization
 
 /** Built-in secret patterns applied before the configured `redactPatterns`. */
 const BUILTIN_REDACT_PATTERNS = [
-  /\bsk-[A-Za-z0-9]{16,}\b/u,
-  /\bghp_[A-Za-z0-9]{20,}\b/u,
-  /\bgho_[A-Za-z0-9]{20,}\b/u,
+  /\bsk-[A-Za-z0-9_-]{16,}\b/u,
+  /\bgh[pousr]_[A-Za-z0-9]{16,}\b/u,
+  /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/u,
   /\bAKIA[0-9A-Z]{16}\b/u,
-  /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}\b/u,
+  /\bBearer\s+[A-Za-z0-9._~+/=-]{8,}\b/iu,
+  /\bBasic\s+[A-Za-z0-9+/=]{12,}\b/iu,
+  /([a-z][a-z0-9+.-]*:\/\/)([^/\s:@]+):([^/\s@]+)@/iu,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[A-Za-z0-9+/=\s]*-----END [A-Z ]*PRIVATE KEY-----/u,
 ] as const
 
