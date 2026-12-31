@@ -4,7 +4,7 @@
 
 **DeepSeek Harness 向けのバックグラウンド OpenTelemetry（OTLP/HTTP）& Langfuse 可観測性エクスポーター：送信前自動サニタイズ・非同期バッチ処理・有界オフラインスプール・評価軌跡エクスポート**
 
-現在のバージョン `v0.3.0` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=26.13.1` · `OTLP + Langfuse` · `Apache-2.0`
+現在のバージョン `v0.3.1` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=26.13.1` · `OTLP + Langfuse` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · **日本語** · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 

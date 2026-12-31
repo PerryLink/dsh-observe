@@ -4,7 +4,7 @@
 
 **DeepSeek Harness के लिए बैकग्राउंड OpenTelemetry (OTLP/HTTP) और Langfuse ऑब्ज़र्वेबिलिटी एक्सपोर्टर: एक्सपोर्ट-पूर्व सैनिटाइज़ेशन, असिंक बैचिंग, सीमित ऑफ़लाइन स्पूल और इवाल ट्रैजेक्टरी एक्सपोर्ट**
 
-वर्तमान संस्करण `v0.3.0` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=26.13.1` · `OTLP + Langfuse` · `Apache-2.0`
+वर्तमान संस्करण `v0.3.1` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=26.13.1` · `OTLP + Langfuse` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · **हिन्दी** · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 

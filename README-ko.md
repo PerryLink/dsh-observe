@@ -4,7 +4,7 @@
 
 **DeepSeek Harness를 위한 백그라운드 OpenTelemetry(OTLP/HTTP) 및 Langfuse 관측성 익스포터: 내보내기 전 자동 마스킹, 비동기 배치, 경계 오프라인 스풀 및 평가 궤적 내보내기**
 
-현재 버전 `v0.3.0` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=26.13.1` · `OTLP + Langfuse` · `Apache-2.0`
+현재 버전 `v0.3.1` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=26.13.1` · `OTLP + Langfuse` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · **한국어** · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 

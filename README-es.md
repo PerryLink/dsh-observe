@@ -4,7 +4,7 @@
 
 **Exportador de observabilidad en segundo plano OpenTelemetry (OTLP/HTTP) y Langfuse para DeepSeek Harness: saneamiento previo a la exportación, lotes asíncronos, spool sin conexión acotado y exportación de trayectorias**
 
-Versión actual `v0.3.0` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=26.13.1` · `OTLP + Langfuse` · `Apache-2.0`
+Versión actual `v0.3.1` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=26.13.1` · `OTLP + Langfuse` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · **Español** · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 

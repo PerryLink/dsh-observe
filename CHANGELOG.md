@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Refine token-metric redaction to exempt LLM usage counters and guard circular references with WeakSet.
+- Enforce a 10 MiB byte cap in the spool and fix ExportRecord typing for estimateBytes.
+
+### Changed
+
+- Standardize 11-language READMEs and add the 11-language README sync gate.
+
 ## [0.3.0] - 2026-12-31
 
 - Feature: add sanitized Harbor (`harbor.eval.v1`) and SkillsBench (`skillsbench.v1`) evaluation/trajectory JSON/JSONL exporters (`src/eval-export.ts`).
