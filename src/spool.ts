@@ -114,6 +114,9 @@ export class Spool implements SpoolSurface {
    */
   async push(backend: BackendName, records: ExportRecord[]): Promise<void> {
     if (records.length === 0) return
+    const MAX_SPOOL_BYTES = 10 * 1024 * 1024
+    const estimateBytes = (recs: readonly unknown[]): number =>
+      Buffer.byteLength(JSON.stringify(recs), 'utf8')
     const task = this.writeChain.catch(() => undefined).then(async () => {
       let kept = records
       let dropped = 0
@@ -121,11 +124,24 @@ export class Spool implements SpoolSurface {
         dropped += kept.length - this.maxBufferRecords
         kept = kept.slice(kept.length - this.maxBufferRecords)
       }
-      while (this.bufferedRecords + kept.length > this.maxBufferRecords) {
+      while (kept.length > 1 && estimateBytes(kept) > MAX_SPOOL_BYTES) {
+        kept = kept.slice(1)
+        dropped += 1
+      }
+      let currentBytes = 0
+      for (const [, val] of this.table.entries()) {
+        currentBytes += estimateBytes(val.records)
+      }
+      const incomingBytes = estimateBytes(kept)
+      while (
+        this.bufferedRecords + kept.length > this.maxBufferRecords ||
+        (currentBytes + incomingBytes > MAX_SPOOL_BYTES && this.table.size > 0)
+      ) {
         const oldest = this.ordered()[0]
         if (oldest === undefined) break
         await this.table.delete(oldest[0])
         this.bufferedRecords = Math.max(0, this.bufferedRecords - oldest[1].records.length)
+        currentBytes = Math.max(0, currentBytes - estimateBytes(oldest[1].records))
         dropped += oldest[1].records.length
       }
       const key = batchKey(backend, this.nextSeq)

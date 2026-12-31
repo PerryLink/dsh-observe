@@ -72,11 +72,31 @@ export function tokenizeKey(key: string): string[] {
  * @param policy - the resolved sanitization policy.
  * @returns true when the key's value must be replaced.
  */
+const SAFE_TELEMETRY_KEYS = new Set([
+  'prompt_tokens',
+  'completion_tokens',
+  'total_tokens',
+  'input_tokens',
+  'output_tokens',
+  'cached_tokens',
+  'reasoning_tokens',
+  'token_count',
+  'tokencount',
+  'max_tokens',
+  'maxtokens',
+  'prompttokens',
+  'completiontokens',
+  'totaltokens',
+  'inputtokens',
+  'outputtokens',
+])
+
 export function isRedactedKey(key: string, policy: ResolvedSanitize): boolean {
   if (!policy.enabled) return false
-  const tokens = tokenizeKey(key)
   const lowerKey = key.toLowerCase()
-  return tokens.some(token => policy.redactKeys.some(name => token === name || lowerKey.includes(name)))
+  if (SAFE_TELEMETRY_KEYS.has(lowerKey)) return false
+  const tokens = tokenizeKey(key)
+  return tokens.some(token => policy.redactKeys.some(name => token === name))
 }
 
 /**
@@ -90,14 +110,16 @@ export function isRedactedKey(key: string, policy: ResolvedSanitize): boolean {
  * @param policy - the resolved sanitization policy.
  * @returns a JSON-safe sanitized clone.
  */
-export function sanitizeJson(value: unknown, policy: ResolvedSanitize): unknown {
+export function sanitizeJson(value: unknown, policy: ResolvedSanitize, seen = new WeakSet<object>()): unknown {
   if (typeof value === 'string') return redactText(value, policy)
   if (typeof value === 'number' || typeof value === 'boolean' || value === null) return value
-  if (Array.isArray(value)) return value.map(item => sanitizeJson(item, policy))
   if (typeof value === 'object') {
+    if (seen.has(value)) return '[Circular]'
+    seen.add(value)
+    if (Array.isArray(value)) return value.map(item => sanitizeJson(item, policy, seen))
     const out: Record<string, unknown> = {}
     for (const [key, child] of Object.entries(value)) {
-      out[key] = isRedactedKey(key, policy) ? REDACTED : sanitizeJson(child, policy)
+      out[key] = isRedactedKey(key, policy) ? REDACTED : sanitizeJson(child, policy, seen)
     }
     return out
   }
