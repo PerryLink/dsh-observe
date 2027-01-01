@@ -57,7 +57,8 @@ const SET_ENABLED_ARGS_CODEC = z.object({
  * face's field as excess.
  */
 function strictWire<T>(typeSymbol: string, schema: T) {
-  return Object.freeze({ ...{ mode: 'strict' as const, typeSymbol, schema }, create: () => schema })
+  const base = { mode: 'strict' as const, typeSymbol, schema }
+  return Object.freeze({ ...base, create: () => schema })
 }
 
 /** The `observe/status` invocation descriptor: the read-only status snapshot. */

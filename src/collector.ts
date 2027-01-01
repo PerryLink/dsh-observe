@@ -643,13 +643,11 @@ export class Collector {
         endUnixNano,
         attributes,
         status: 'error',
-        llm: {
-          ...(step.finishReason === undefined ? {} : { finishReason: step.finishReason }),
-        },
+        llm: step.finishReason === undefined ? {} : { finishReason: step.finishReason },
       })
       step.llmClosed = true
     }
-    for (const [callId, open] of [...state.tools]) {
+    for (const [callId, open] of Array.from(state.tools)) {
       if (open.turn !== step.turn || open.step !== step.step) continue
       state.tools.delete(callId)
       const attributes = this.baseAttributes(session, open.turn, open.step)

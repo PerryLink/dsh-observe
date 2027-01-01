@@ -115,7 +115,7 @@ describe('OtlpSink exportSpans', () => {
     const spans = body.resourceSpans[0]?.scopeSpans[0]?.spans ?? []
     const toolSpan = spans.find(item => item.name === 'tool bash')
     expect(toolSpan?.parentSpanId).toBeDefined()
-    expect((toolSpan?.status as { code: number }).code).toBe(2)
+    expect((toolSpan?.status as { code: number } | undefined)?.code).toBe(2)
   })
 
   it('fails loudly on non-2xx responses (the pipeline retries)', async () => {
@@ -242,7 +242,7 @@ describe('LangfuseSink', () => {
 
     const call = fetchMock.calls[0]
     expect(call?.url).toBe('https://cloud.langfuse.com/api/public/ingestion')
-    const auth = (call?.init.headers as Record<string, string>)['authorization']
+    const auth = (call?.init.headers as Record<string, string> | undefined)?.['authorization']
     expect(auth).toBe(`Basic ${Buffer.from('pk-test:sk-test').toString('base64')}`)
 
     const body = JSON.parse(String(call?.init.body)) as { batch: Array<{ type: string; body: Record<string, unknown> }> }
