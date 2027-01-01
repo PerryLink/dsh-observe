@@ -10,6 +10,24 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/dsh-observe-trace-waterfall.png" alt="dsh-observe वास्तविक OTLP ट्रेस वॉटरफ़ॉल दृश्य" width="100%">
+  <br><sub>वास्तविक OTLP <code>/v1/traces</code> JSON का रीड-ओनली वॉटरफ़ॉल दृश्य: टोकन गणना सुरक्षित, संवेदनशील कुंजियाँ <code>[REDACTED]</code></sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-spool-replay.png" alt="dsh-observe ऑफ़लाइन स्पूल और स्वचालित रीप्ले" width="100%">
+      <br><sub>ऑफ़लाइन स्पूल (6 रिकॉर्ड / 5.6 KiB) से रिकवरी पर स्वचालित रीप्ले (<code>observe.spooled=6</code> → <code>observe.spool_flushed=6</code>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-eval-trajectory.png" alt="dsh-observe Harbor और SkillsBench मूल्यांकन JSONL निर्यात" width="100%">
+      <br><sub>सैनिटाइज़्ड Harbor (<code>harbor.eval.v1</code>) व SkillsBench (<code>skillsbench.v1</code>) JSONL मूल्यांकन ट्रेजेक्टरी</sub>
+    </td>
+  </tr>
+</table>
+
 <!-- automd:compat -->
 > संगतता: DSH `>=0.4.0-rc.1 <0.5.0-0` (`0.4.1-alpha.1` और डिफ़ॉल्ट PTC मोड सेशन इवेंट कैप्चर के अनुरूप) · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं
 <!-- /automd:compat -->

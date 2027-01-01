@@ -10,6 +10,24 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/dsh-observe-trace-waterfall.png" alt="dsh-observe 실제 OTLP Trace 워터폴 뷰" width="100%">
+  <br><sub>실제 수집된 OTLP <code>/v1/traces</code> JSON 읽기 전용 워터폴 뷰: 토큰 지표 유지, 민감 키 <code>[REDACTED]</code></sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-spool-replay.png" alt="dsh-observe 오프라인 Spool 저장 및 자동 재전송" width="100%">
+      <br><sub>오프라인 Spool(6건 / 5.6 KiB) 복구 후 자동 재전송 완료(<code>observe.spooled=6</code> → <code>observe.spool_flushed=6</code>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-eval-trajectory.png" alt="dsh-observe Harbor 및 SkillsBench 평가 궤적 JSONL" width="100%">
+      <br><sub>마스킹된 Harbor(<code>harbor.eval.v1</code>) 및 SkillsBench(<code>skillsbench.v1</code>) JSONL 평가 궤적</sub>
+    </td>
+  </tr>
+</table>
+
 <!-- automd:compat -->
 > 호환성: DSH `>=0.4.0-rc.1 <0.5.0-0`(`0.4.1-alpha.1` 및 기본 PTC 모드 세션 이벤트 수집 정렬) · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · 커뮤니티 플러그인(DeepSeek 공식과 무관)
 <!-- /automd:compat -->

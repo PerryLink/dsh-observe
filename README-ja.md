@@ -10,6 +10,24 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/dsh-observe-trace-waterfall.png" alt="dsh-observe 実測 OTLP Trace ウォーターフォール" width="100%">
+  <br><sub>実測 OTLP <code>/v1/traces</code> JSON のローカル読み取り専用ビュー：トークン数は保持、機密キーは <code>[REDACTED]</code></sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-spool-replay.png" alt="dsh-observe オフライン Spool 保存と自動リプレイ" width="100%">
+      <br><sub>オフライン Spool（6 件 / 5.6 KiB）から復旧後の自動リプレイ完了（<code>observe.spooled=6</code> → <code>observe.spool_flushed=6</code>）</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-eval-trajectory.png" alt="dsh-observe Harbor / SkillsBench 評価軌跡 JSONL 出力" width="100%">
+      <br><sub>マスク済み Harbor（<code>harbor.eval.v1</code>）および SkillsBench（<code>skillsbench.v1</code>）JSONL 評価軌跡</sub>
+    </td>
+  </tr>
+</table>
+
 <!-- automd:compat -->
 > 互換性: DSH `>=0.4.0-rc.1 <0.5.0-0`（`0.4.1-alpha.1` および標準 PTC モードのセッションイベント収集に対応） · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · コミュニティプラグイン（DeepSeek 公式とは無関係）
 <!-- /automd:compat -->

@@ -10,6 +10,24 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/dsh-observe-trace-waterfall.png" alt="dsh-observe 真实 OTLP Trace 瀑布图（保留 token 计数并脱敏敏感键）" width="100%">
+  <br><sub>真实采集的 OTLP <code>/v1/traces</code> JSON 本地只读瀑布视图：保留 <code>prompt_tokens</code>/<code>completion_tokens</code>，敏感键已脱敏为 <code>[REDACTED]</code></sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-spool-replay.png" alt="dsh-observe 离线 Spool 落盘与自动重放清空" width="100%">
+      <br><sub>真实断网 Spool 落盘（6 条 / 5.6 KiB）与恢复后自动重放清空（<code>observe.spooled=6</code> → <code>observe.spool_flushed=6</code>）</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-eval-trajectory.png" alt="dsh-observe Harbor 与 SkillsBench 脱敏评测轨迹导出" width="100%">
+      <br><sub>真实导出脱敏后的 Harbor（<code>harbor.eval.v1</code>）与 SkillsBench（<code>skillsbench.v1</code>）JSONL 评测轨迹</sub>
+    </td>
+  </tr>
+</table>
+
 <!-- automd:compat -->
 > 兼容性：DSH `>=0.4.0-rc.1 <0.5.0-0`（已对齐 `0.4.1-alpha.1` 与 PTC 默认模式会话事件采集） · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · 社区插件，与 DeepSeek 官方无关
 <!-- /automd:compat -->

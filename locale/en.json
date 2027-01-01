@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Observe",
-    "description": "Turn every session into standard OTLP traces and Langfuse observations—sanitized before export, opt-in by configuration.",
-    "detail": "README-en.md"
+    "description": "Background OTLP and Langfuse exporter for DeepSeek Harness: zero model-tool overhead, 3-layer pre-queue redaction, bounded offline spool, opt-in by default.",
+    "detail": "docs/MARKET-en.md"
   }
 }

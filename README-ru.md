@@ -10,6 +10,24 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/dsh-observe-trace-waterfall.png" alt="Реальная диаграмма OTLP-трейсов dsh-observe" width="100%">
+  <br><sub>Локальный просмотр реального OTLP <code>/v1/traces</code> JSON: счётчики токенов сохранены, секреты скрыты как <code>[REDACTED]</code></sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-spool-replay.png" alt="Офлайн-буфер Spool и автоматическая доотправка dsh-observe" width="100%">
+      <br><sub>Реальный офлайн-Spool (6 записей / 5.6 KiB) с очисткой при восстановлении (<code>observe.spooled=6</code> → <code>observe.spool_flushed=6</code>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-eval-trajectory.png" alt="Экспорт траекторий оценки Harbor и SkillsBench в JSONL" width="100%">
+      <br><sub>Реальные очищенные траектории Harbor (<code>harbor.eval.v1</code>) и SkillsBench (<code>skillsbench.v1</code>) в JSONL</sub>
+    </td>
+  </tr>
+</table>
+
 <!-- automd:compat -->
 > Совместимость: DSH `>=0.4.0-rc.1 <0.5.0-0` (согласовано с `0.4.1-alpha.1` и сбором событий сессии в режиме PTC по умолчанию) · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · Плагин сообщества, не связан с DeepSeek
 <!-- /automd:compat -->

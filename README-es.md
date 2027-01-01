@@ -10,6 +10,24 @@ Versión actual `v0.3.1` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=2
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/dsh-observe-trace-waterfall.png" alt="Cascada real de trazas OTLP de dsh-observe" width="100%">
+  <br><sub>Vista local de solo lectura del JSON real OTLP <code>/v1/traces</code>: métricas de tokens intactas, secretos en <code>[REDACTED]</code></sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-spool-replay.png" alt="Spool sin conexión y reenvío automático de dsh-observe" width="100%">
+      <br><sub>Spool sin conexión real (6 registros / 5.6 KiB) vaciado al recuperar la red (<code>observe.spooled=6</code> → <code>observe.spool_flushed=6</code>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-eval-trajectory.png" alt="Trayectorias de evaluación Harbor y SkillsBench en JSONL" width="100%">
+      <br><sub>Trayectorias reales saneadas Harbor (<code>harbor.eval.v1</code>) y SkillsBench (<code>skillsbench.v1</code>) en JSONL</sub>
+    </td>
+  </tr>
+</table>
+
 <!-- automd:compat -->
 > Compatibilidad: DSH `>=0.4.0-rc.1 <0.5.0-0` (alineado con `0.4.1-alpha.1` y captura de eventos en modo PTC predeterminado) · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · Plugin comunitario, no afiliado a DeepSeek
 <!-- /automd:compat -->

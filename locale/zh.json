@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "可观测性",
-    "description": "把每次会话变成标准 OTLP trace 与 Langfuse 观测——导出前自动脱敏，默认关闭按需启用。",
-    "detail": "README.md"
+    "description": "面向 DeepSeek Harness 的纯后台 OTLP 与 Langfuse 导出器：零模型工具占用、导出前 3 层脱敏、有界离线缓冲，默认关闭按需启用。",
+    "detail": "docs/MARKET-zh.md"
   }
 }

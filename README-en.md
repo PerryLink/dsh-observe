@@ -10,6 +10,24 @@ Current version `v0.3.1` · `DSH >=0.3.0-rc.4 <0.5.0-0` · `Node ^24.22.3 || >=2
 
 </div>
 
+<p align="center">
+  <img src="docs/assets/dsh-observe-trace-waterfall.png" alt="dsh-observe real OTLP trace waterfall with token counters preserved and secrets redacted" width="100%">
+  <br><sub>Real captured OTLP <code>/v1/traces</code> JSON in a local read-only waterfall view: token counts preserved, sensitive keys <code>[REDACTED]</code></sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-spool-replay.png" alt="dsh-observe offline spool and automatic replay drain" width="100%">
+      <br><sub>Real offline spool (6 records / 5.6 KiB) draining to 0 on recovery (<code>observe.spooled=6</code> → <code>observe.spool_flushed=6</code>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/dsh-observe-eval-trajectory.png" alt="dsh-observe redacted Harbor and SkillsBench JSONL evaluation trajectory" width="100%">
+      <br><sub>Real redacted Harbor (<code>harbor.eval.v1</code>) and SkillsBench (<code>skillsbench.v1</code>) JSONL evaluation trajectories</sub>
+    </td>
+  </tr>
+</table>
+
 <!-- automd:compat -->
 > Compatibility: DSH `>=0.4.0-rc.1 <0.5.0-0` (aligned with `0.4.1-alpha.1` and default PTC session event capture) · Node `^24.22.3 || >=26.13.1` · `Apache-2.0` · Community plugin, not affiliated with DeepSeek
 <!-- /automd:compat -->
